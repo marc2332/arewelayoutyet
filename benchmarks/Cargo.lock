@@ -618,6 +618,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "morphorm"
+version = "0.9.0"
+source = "git+https://github.com/vizia/morphorm?rev=04a25892b6ff0d31a5e16d91bdd38a5117ec7f1b#04a25892b6ff0d31a5e16d91bdd38a5117ec7f1b"
+dependencies = [
+ "smallvec",
+]
+
+[[package]]
 name = "ndk-sys"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1014,7 +1022,8 @@ dependencies = [
  "criterion",
  "hooke",
  "keru_layout",
- "morphorm",
+ "morphorm 0.9.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "morphorm 0.9.0 (git+https://github.com/vizia/morphorm?rev=04a25892b6ff0d31a5e16d91bdd38a5117ec7f1b)",
  "ordered-float",
  "ply-engine",
  "rand",
@@ -1023,7 +1032,8 @@ dependencies = [
  "slotmap",
  "taffy 0.15.0",
  "taffy 0.3.19",
- "torin",
+ "torin 0.5.0",
+ "torin 0.6.0-alpha.1",
  "ui_layout",
  "yoga",
 ]
@@ -1043,6 +1053,20 @@ name = "torin"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "59dbe918e14912dc33da7b49f0310ed2c39f868629d7a7a332c518e507eb0b87"
+dependencies = [
+ "euclid",
+ "hashbrown 0.16.1",
+ "itertools 0.14.0",
+ "libm",
+ "rustc-hash",
+ "serde",
+ "tracing",
+]
+
+[[package]]
+name = "torin"
+version = "0.6.0-alpha.1"
+source = "git+https://github.com/marc2332/freya?rev=6399bf7d4a73b463207d86c4e49ee8b556abcef3#6399bf7d4a73b463207d86c4e49ee8b556abcef3"
 dependencies = [
  "euclid",
  "hashbrown 0.16.1",

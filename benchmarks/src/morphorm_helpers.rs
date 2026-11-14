@@ -4,7 +4,10 @@
 //! `Stretch`, `Fit` is `Auto` and `Ratio` is Morphorm's aspect ratio. Morphorm only applies the space around a node
 //! (`left`, `right`, `top` and `bottom`) to absolutely positioned nodes, so templates which use `Margin` are not
 //! supported.
+#[cfg(not(feature = "morphorm-optimized"))]
 use morphorm::{Alignment, Cache, LayoutType, LayoutWrap, Node, PositionType, Units};
+#[cfg(feature = "morphorm-optimized")]
+use morphorm_optimized::{Alignment, Cache, LayoutType, LayoutWrap, Node, PositionType, Units};
 
 use crate::pangui_template::{BenchmarkSize, FlowDirection, LayoutNode, SizeMode, WrapMode};
 

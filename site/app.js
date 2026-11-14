@@ -1,5 +1,5 @@
 const incrementalModes = {
-  taffy: 'Incremental', yoga: 'Incremental', cephal: 'Incremental', hooke: 'Incremental', torin: 'Incremental',
+  taffy: 'Incremental', yoga: 'Incremental', cephal: 'Incremental', hooke: 'Incremental', torin: 'Incremental', 'torin-optimized': 'Incremental',
   morphorm: 'Subtree relayout', 'morphorm-optimized': 'Subtree relayout', keru_layout: 'Incremental measure, full placement',
   'clay-layout': 'Full pass', 'ply-engine': 'Full pass', backer: 'Rebuild + full pass', ui_layout: 'Reset + full pass',
 };
@@ -150,7 +150,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
   const width = 1120;
   const right = width - 32;
   const laneHeight = 16;
-  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', 'morphorm-optimized': '#e879f9', torin: '#34d399', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
+  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', 'morphorm-optimized': '#e879f9', torin: '#34d399', 'torin-optimized': '#2dd4bf', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
   const visibleLibraries = libraries.filter(library => !hiddenLibraries.has(library.id));
   const measurements = scenarios.map(scenario => {
     const nodeCount = run.node_counts?.[scenario];
@@ -371,11 +371,14 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
   }
 }
 function renderBenchmarkSuites(history, libraries) {
-  if (history.runs.some(run => run.results.some(result => result.library === 'morphorm-optimized'))) {
-    libraries = libraries.flatMap(library => library.id === 'morphorm'
-      ? [library, { ...library, id: 'morphorm-optimized', name: 'Morphorm (Optimized)' }]
-      : [library]);
-  }
+  const recordedLibraries = new Set(history.runs.flatMap(run => run.results.map(result => result.library)));
+  const optimizedNames = { morphorm: 'Morphorm (Optimized)', torin: 'Torin (optimized)' };
+  libraries = libraries.flatMap(library => {
+    const optimizedId = `${library.id}-optimized`;
+    return optimizedNames[library.id] && recordedLibraries.has(optimizedId)
+      ? [library, { ...library, id: optimizedId, name: optimizedNames[library.id] }]
+      : [library];
+  });
   const select = document.querySelector('#benchmark-suite');
   const suites = new Map([...select.options].map(option => {
     const runs = history.runs.map(run => ({

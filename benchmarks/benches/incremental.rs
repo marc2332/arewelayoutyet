@@ -95,7 +95,7 @@ fn incremental_benchmarks(criterion: &mut Criterion) {
             MorphormTree,
             taffy_benchmarks::morphorm_helpers::MorphormTree::NAME
         );
-        native!("torin", torin_helpers, TorinTree, "Torin");
+        native!("torin", torin_helpers, TorinTree, taffy_benchmarks::torin_helpers::TorinTree::NAME);
         native!("keru_layout", keru_layout_helpers, KeruLayoutTree, "keru_layout");
         native!("clay", clay_helpers, ClayTree, "Clay (full pass)");
         native!("ply", ply_helpers, PlyTree, "Ply (full pass)");

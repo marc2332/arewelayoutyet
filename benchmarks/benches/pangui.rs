@@ -292,7 +292,7 @@ fn benchmark_native_libraries(group: &mut BenchmarkGroup<WallTime>, name: &str, 
     #[cfg(feature = "torin")]
     if let Some(tree) = TorinTree::new(root, width, height) {
         let mut tree = Some(tree);
-        group.bench_function(BenchmarkId::new(name, "Torin"), |b| {
+        group.bench_function(BenchmarkId::new(name, TorinTree::NAME), |b| {
             bench_layout(b, &mut tree, || unreachable!(), |tree| tree.mark_all_dirty(), |tree| tree.compute_layout())
         });
     }

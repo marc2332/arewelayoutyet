@@ -4,7 +4,10 @@
 //! The templates are translated into Torin's own layout model rather than from a Taffy style: `Expand` is `Flex`
 //! (in a parent with `Content::Flex`) along the main axis of the parent and `Fill` along its cross axis, and
 //! `Fit` is `Inner`. Torin has no aspect ratio, so templates which use `Ratio` are not supported.
+#[cfg(not(feature = "torin-optimized"))]
 use torin::prelude::*;
+#[cfg(feature = "torin-optimized")]
+use torin_optimized::prelude::*;
 
 use crate::pangui_template::{BenchmarkSize, FlowDirection, LayoutNode, SizeMode, WrapMode};
 
@@ -145,6 +148,8 @@ pub struct TorinTree {
 }
 
 impl TorinTree {
+    pub const NAME: &'static str = if cfg!(feature = "torin-optimized") { "Torin (optimized)" } else { "Torin" };
+
     /// Returns `None` if the template uses a feature which Torin doesn't support
     pub fn new(root: &LayoutNode, width: f32, height: f32) -> Option<Self> {
         let mut tree = Tree::default();
