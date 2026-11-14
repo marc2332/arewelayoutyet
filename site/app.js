@@ -1,3 +1,9 @@
+const incrementalModes = {
+  taffy: 'Incremental', yoga: 'Incremental', cephal: 'Incremental', hooke: 'Incremental', torin: 'Incremental',
+  morphorm: 'Subtree relayout', 'morphorm-optimized': 'Subtree relayout', keru_layout: 'Incremental measure, full placement',
+  'clay-layout': 'Full pass', 'ply-engine': 'Full pass', backer: 'Rebuild + full pass', ui_layout: 'Reset + full pass',
+};
+
 const labels = { yes: '● Supported', partial: '◐ Partial', different: '≈ Different model', no: '○ Not supported', unknown: '? Unverified' };
 const element = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -144,7 +150,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
   const width = 1120;
   const right = width - 32;
   const laneHeight = 16;
-  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', torin: '#34d399', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
+  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', 'morphorm-optimized': '#e879f9', torin: '#34d399', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
   const visibleLibraries = libraries.filter(library => !hiddenLibraries.has(library.id));
   const measurements = scenarios.map(scenario => {
     const nodeCount = run.node_counts?.[scenario];
@@ -364,6 +370,38 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
     chart.replaceChildren(empty);
   }
 }
+function renderBenchmarkSuites(history, libraries) {
+  if (history.runs.some(run => run.results.some(result => result.library === 'morphorm-optimized'))) {
+    libraries = libraries.flatMap(library => library.id === 'morphorm'
+      ? [library, { ...library, id: 'morphorm-optimized', name: 'Morphorm (Optimized)' }]
+      : [library]);
+  }
+  const select = document.querySelector('#benchmark-suite');
+  const suites = new Map([...select.options].map(option => {
+    const runs = history.runs.map(run => ({
+      ...run,
+      suite: option.value,
+      results: run.results.filter(result => (result.suite ?? 'cold') === option.value),
+    })).filter(run => run.results.length);
+    option.disabled = !runs.length;
+    return [option.value, runs];
+  }));
+  if (!suites.get(select.value).length) select.value = 'incremental';
+  const update = () => {
+    const incremental = select.value === 'incremental';
+    const mode = document.querySelector('#benchmark-chart-mode');
+    mode.querySelector('[value="per-node"]').disabled = incremental;
+    mode.value = incremental ? 'milliseconds' : 'per-node';
+    document.querySelector('#benchmark-chart-scale').value = incremental ? 'log' : 'linear';
+    document.querySelector('#benchmark-methodology').textContent = incremental
+      ? 'Warm-tree updates, including mutations, invalidation and layout. Local: 1,365 nodes. Propagation: 1,373 nodes. Batches: 16 changes across 4,993 nodes. Full-pass fallbacks are labelled below.'
+      : 'Cold layout. Construction and cache invalidation are outside timing. Layout semantics differ across engines.';
+    renderBenchmarks({ schema: history.schema, runs: suites.get(select.value) }, libraries);
+  };
+  select.onchange = update;
+  update();
+}
+
 function renderBenchmarks(history, libraries) {
   if (history.schema !== 1 || !Array.isArray(history.runs)) throw new Error('Unsupported history format');
   const runs = [...history.runs].sort((first, second) => second.date.localeCompare(first.date));
@@ -375,7 +413,7 @@ function renderBenchmarks(history, libraries) {
   const select = document.querySelector('#benchmark-run');
   select.replaceChildren();
   runs.forEach((run, index) => {
-    const option = element('option', `${new Date(run.date).toISOString().replace('T', ' ').slice(0, 19)} UTC${index === 0 ? ' (latest)' : ''}`);
+    const option = element('option', `${new Date(run.date).toISOString().replace('T', ' ').slice(0, 19)} UTC${run.source === 'local' ? ' (local, not CI)' : index === 0 ? ' (latest)' : ''}`);
     option.value = String(index);
     select.append(option);
   });
@@ -383,18 +421,19 @@ function renderBenchmarks(history, libraries) {
   const hiddenLibraries = new Set();
   const hiddenWorkloads = new Set();
   for (const control of ['#benchmark-chart-mode', '#benchmark-chart-scale', '#benchmark-chart-outliers']) {
-    document.querySelector(control).addEventListener('change', () => {
+    document.querySelector(control).onchange = () => {
       const run = runs[Number(select.value)];
       const scenarios = [...new Set(run.results.map(result => result.scenario))].sort();
       renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
-    });
+    };
   }
   const render = () => {
     const run = runs[Number(select.value)];
     const table = document.querySelector('#benchmark-results');
     const frameLibraries = libraries.filter(library => ['clay-layout', 'ply-engine'].includes(library.id) && run.versions[library.id]).map(library => library.name);
     const timingNote = frameLibraries.length ? ` ${frameLibraries.join(' and ')} timings include native element declaration and render-command generation.` : '';
-    table.replaceChildren(element('caption', `Mean layout time, lower is faster. Ranges are 95% confidence intervals. Uncached layout, adapters can differ in semantics.${timingNote}`));
+    const timing = run.suite === 'incremental' ? 'Warm updates including mutations, invalidation and layout. Full-pass fallbacks are labelled in the headings.' : 'Uncached layout, adapters can differ in semantics.';
+    table.replaceChildren(element('caption', `Mean layout time, lower is faster. Ranges are 95% confidence intervals. ${timing}${timingNote}`));
     const head = element('thead');
     const headings = element('tr');
     const workloadHeading = element('th', 'Workload');
@@ -403,7 +442,9 @@ function renderBenchmarks(history, libraries) {
     for (const library of libraries) {
       const heading = element('th');
       heading.scope = 'col';
-      heading.append(link(library.name, library.url), element('small', run.versions[library.id] ?? 'Not measured'));
+      const measured = run.results.some(result => result.library === library.id);
+      heading.append(link(library.name, library.url), element('small', run.versions[library.id] ?? (measured ? 'Local build' : 'Not measured')));
+      if (run.suite === 'incremental' && measured) heading.append(element('small', incrementalModes[library.id]));
       headings.append(heading);
     }
     head.append(headings);
@@ -446,7 +487,7 @@ function renderBenchmarks(history, libraries) {
     if (run.url) details.append(' · ', link('CI run', run.url));
     status.textContent = `${runs.length} recorded ${runs.length === 1 ? 'run' : 'runs'}. Missing results are not zero time.`;
   };
-  select.addEventListener('change', render);
+  select.onchange = render;
   document.querySelector('#benchmark-content').hidden = false;
   render();
 }
@@ -466,7 +507,7 @@ async function main() {
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     if (!features) throw new Error('Library definitions unavailable');
-    renderBenchmarks(await response.json(), features.libraries);
+    renderBenchmarkSuites(await response.json(), features.libraries);
   } catch (error) {
     document.querySelector('#benchmark-content').hidden = true;
     document.querySelector('#benchmark-status').textContent = `Measurements unavailable. ${error.message}`;

@@ -168,6 +168,43 @@ fn add(tree: &mut Tree, parent: u32, node: &LayoutNode, parent_axis: Option<Axis
     Some(())
 }
 
+impl crate::incremental::IncrementalTree for KeruLayoutTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = 1;
+        for &index in path {
+            node = self.tree.nodes[node as usize]
+                .first_child
+                .unwrap_or_else(|| panic!("invalid node path"));
+            for _ in 0..index {
+                node = self.tree.nodes[node as usize]
+                    .next_sibling
+                    .unwrap_or_else(|| panic!("invalid node path"));
+            }
+        }
+        let old = self.tree.nodes[node as usize].params;
+        self.tree.nodes[node as usize].params.size.y = Size::Pixels(height);
+        self.tree.register_node_change(node, &old);
+    }
+
+    fn relayout(&mut self) {
+        let window_size = self.tree.window_size;
+        std::hint::black_box(self.tree.solve_layout_incremental(window_size));
+        std::hint::black_box(&self.tree.nodes);
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        self.tree
+            .nodes
+            .iter()
+            .skip(1)
+            .map(|node| {
+                let rect = node.rect;
+                [rect.x[0], rect.y[0], rect.x[1] - rect.x[0], rect.y[1] - rect.y[0]]
+            })
+            .collect()
+    }
+}
+
 pub struct KeruLayoutTree {
     tree: Tree,
 }

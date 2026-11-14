@@ -41,6 +41,7 @@ yoga = ["dep:yoga", "dep:slotmap", "dep:ordered-float"]
 yoga-super-deep = ["yoga"]
 taffy03 = ["dep:taffy_03"]
 morphorm = ["dep:morphorm"]
+morphorm-optimized = ["morphorm"]
 torin = ["dep:torin"]
 keru_layout = ["dep:keru_layout"]
 hooke = ["dep:hooke"]
@@ -55,6 +56,11 @@ grid-alternating-spans = []
 # allows Criterion's CLI options to be passed straight through (e.g. `cargo bench -- --save-baseline main`).
 [lib]
 bench = false
+
+[[bench]]
+name = "incremental"
+path = "benches/incremental.rs"
+harness = false
 
 [[bench]]
 name = "pangui"

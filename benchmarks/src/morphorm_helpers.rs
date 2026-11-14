@@ -266,13 +266,59 @@ pub struct MorphormTree {
     /// A column of the size that the root node of the template is laid out into, as Morphorm lays out
     /// the root node of the tree at its own size in pixels (or 0).
     pub viewport: NodeId,
+    dirty: Vec<NodeId>,
+}
+
+impl crate::incremental::IncrementalTree for MorphormTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = self.tree.children[self.viewport.0][0];
+        for &index in path {
+            node = self.tree.children[node.0][index];
+        }
+        self.store[node.0].height = Units::Pixels(height);
+        self.dirty.push(node);
+    }
+
+    fn relayout(&mut self) {
+        if self.dirty.is_empty() {
+            self.compute_layout();
+            return;
+        }
+        self.dirty
+            .sort_unstable_by_key(|node| self.tree.parents[node.0].map(|parent| parent.0));
+        self.dirty.dedup_by_key(|node| self.tree.parents[node.0]);
+        for dirty in self.dirty.drain(..) {
+            dirty.layout(&mut self.cache, &self.tree, &self.store, &mut ());
+        }
+        std::hint::black_box(&self.cache);
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        self.cache
+            .0
+            .iter()
+            .skip(1)
+            .map(|bounds| [bounds.x, bounds.y, bounds.width, bounds.height])
+            .collect()
+    }
 }
 
 impl MorphormTree {
+    pub const NAME: &'static str = if cfg!(feature = "morphorm-optimized") {
+        "Morphorm (Optimized)"
+    } else {
+        "Morphorm"
+    };
+
     /// Returns `None` if the template uses a feature which Morphorm doesn't support
     pub fn new(root: &LayoutNode, width: f32, height: f32) -> Option<Self> {
-        let mut tree =
-            Self { tree: Tree::default(), store: Vec::new(), cache: LayoutCache::default(), viewport: NodeId(0) };
+        let mut tree = Self {
+            tree: Tree::default(),
+            store: Vec::new(),
+            cache: LayoutCache::default(),
+            viewport: NodeId(0),
+            dirty: Vec::new(),
+        };
         let viewport = NodeStyle {
             layout_type: LayoutType::Column,
             width: Units::Pixels(width),
@@ -306,7 +352,7 @@ impl MorphormTree {
         Some(())
     }
 
-    /// Lay out the whole tree. Morphorm has no layout cache, so this always lays out every node.
+    /// Lay out the whole tree from the viewport.
     pub fn compute_layout(&mut self) {
         self.viewport.layout(&mut self.cache, &self.tree, &self.store, &mut ());
     }

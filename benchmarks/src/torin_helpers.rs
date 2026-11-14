@@ -107,6 +107,36 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<Node> {
     })
 }
 
+impl crate::incremental::IncrementalTree for TorinTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = 0;
+        for &index in path {
+            node = self.tree.children[node][index];
+        }
+        self.tree.nodes[node].height = Size::px(height);
+        self.layout.invalidate(node);
+    }
+
+    fn relayout(&mut self) {
+        self.layout.find_best_root(&self.tree);
+        self.compute_layout();
+        std::hint::black_box(&self.layout);
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        (0..self.tree.nodes.len())
+            .map(|node| {
+                let layout = self
+                    .layout
+                    .get(&node)
+                    .unwrap_or_else(|| panic!("missing layout for {node}"));
+                let area = layout.area;
+                [area.origin.x, area.origin.y, area.size.width, area.size.height]
+            })
+            .collect()
+    }
+}
+
 /// A Torin tree built from a PanGUI template
 pub struct TorinTree {
     pub tree: Tree,

@@ -294,6 +294,29 @@ pub struct BackerTree {
     state: Vec<Area>,
 }
 
+impl crate::incremental::IncrementalTree for BackerTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut spec = &mut self.spec;
+        for &index in path {
+            spec = &mut spec.children[index];
+        }
+        spec.height.mode = AxisMode::Fixed(height);
+    }
+
+    fn relayout(&mut self) {
+        self.layout = self.spec.build(true);
+        self.state.clear();
+        let _ = std::hint::black_box(self.layout.draw(self.area, &mut self.state));
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        self.state
+            .iter()
+            .map(|area| [area.x, area.y, area.width, area.height])
+            .collect()
+    }
+}
+
 impl BackerTree {
     pub fn new(template: &LayoutNode, width: f32, height: f32) -> Option<Self> {
         let spec = Spec::new(template, false)?;

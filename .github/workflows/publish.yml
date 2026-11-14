@@ -40,6 +40,8 @@ jobs:
         run: node scripts/history.mjs download
       - name: Run the shared layout workloads
         run: cargo bench --manifest-path benchmarks/Cargo.toml --locked --bench pangui --features morphorm,torin,yoga,ui-layout,clay,ply,backer,cephal,keru_layout,hooke -- --noplot
+      - name: Run the incremental layout workloads
+        run: cargo bench --manifest-path benchmarks/Cargo.toml --locked --bench incremental --features morphorm,torin,yoga,ui-layout,clay,ply,backer,cephal,keru_layout,hooke -- --noplot
       - name: Append this run to the full history
         run: node scripts/collect.mjs
       - name: Build the static site

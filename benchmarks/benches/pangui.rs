@@ -276,7 +276,7 @@ fn benchmark_native_libraries(group: &mut BenchmarkGroup<WallTime>, name: &str, 
     #[cfg(feature = "morphorm")]
     if let Some(tree) = MorphormTree::new(root, width, height) {
         let mut tree = Some(tree);
-        group.bench_function(BenchmarkId::new(name, "Morphorm"), |b| {
+        group.bench_function(BenchmarkId::new(name, MorphormTree::NAME), |b| {
             bench_layout(b, &mut tree, || unreachable!(), |_| {}, |tree| tree.compute_layout())
         });
     }

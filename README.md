@@ -26,7 +26,7 @@ Cephal runs all 13 workloads serially, clearing cached answers and layout state 
 
 hooke runs all 13 workloads serially, invalidating every node's layout state outside timing before each pass.
 
-Keru Layout runs ten workloads, skipping automatic wrapping and in-flow margins. It uses the author's benchmark adapter unchanged, with a compact Vec-backed tree and a full solve each iteration.
+Keru Layout runs ten workloads, skipping automatic wrapping and in-flow margins. Its cold-layout path retains the author's compact Vec-backed tree adapter and full solve each iteration.
 
 Backer runs seven workloads. Its input tree is rebuilt outside timing to clear private resolved state, and its full native resolve/allocation passes are timed without draw callbacks.
 
@@ -35,3 +35,5 @@ The graph offers relative time, total milliseconds, and average nanoseconds per 
 The engines have different layout semantics. Missing results (`/`) mean the adapter cannot translate that workload or the library was not included in that historical run. Timings do not establish equivalent output or an overall winner.
 
 Text measurement is not currently compared. See [benchmark provenance](benchmarks/UPSTREAM.md) for attribution and adapter details.
+
+Select **Incremental updates** to compare warm-tree local, propagating, and batched mutations across all 11 libraries. These timings include mutation, invalidation, and layout. Full-pass fallbacks and exploratory local runs are labelled.

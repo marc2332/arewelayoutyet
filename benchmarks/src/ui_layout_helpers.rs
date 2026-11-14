@@ -91,6 +91,39 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
     Some(UiNode::with_children(style, children))
 }
 
+impl crate::incremental::IncrementalTree for UiLayoutTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = &mut self.root;
+        for &index in path {
+            node = node.children[index]
+                .node_mut()
+                .unwrap_or_else(|| panic!("invalid node path"));
+        }
+        node.style.size.height = Length::Px(height).into();
+    }
+
+    fn relayout(&mut self) {
+        self.mark_all_dirty();
+        self.compute_layout();
+        std::hint::black_box(&self.root);
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        fn visit(node: &UiNode, frames: &mut Vec<crate::incremental::Frame>) {
+            let bounds = (&node.layout_box).into_iter().next().unwrap_or_default().border_box;
+            frames.push([bounds.x, bounds.y, bounds.width, bounds.height]);
+            for child in &node.children {
+                if let Some(child) = child.node() {
+                    visit(child, frames);
+                }
+            }
+        }
+        let mut frames = Vec::new();
+        visit(&self.root, &mut frames);
+        frames
+    }
+}
+
 pub struct UiLayoutTree {
     root: UiNode,
     width: f32,
