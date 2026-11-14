@@ -18,9 +18,9 @@
       <div class="legend"><span class="yes">● Supported</span><span class="partial">◐ Partial</span><span class="different">≈ Different model</span><span class="no">○ Not supported</span><span class="unknown">? Unverified</span></div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Library feature comparison"><table id="features"><caption>Loading library features…</caption></table></div>
     </section>
-    <section aria-labelledby="benchmark-heading">
+    <section class="benchmark-section" data-suite="cold" aria-labelledby="benchmark-heading">
       <div class="benchmark-heading">
-        <h2 id="benchmark-heading">Benchmarks</h2>
+        <h2 id="benchmark-heading">Fresh layout</h2>
         <div class="benchmark-actions small">
           <a href="data/history.json" download>Download JSON</a>
           <span>Generated on <time datetime="{{generated-at}}">{{generated-date}}</time> (UTC)</span>
@@ -30,20 +30,15 @@
       <p id="benchmark-status" class="small" role="status">Loading measurements…</p>
       <div id="benchmark-content" hidden>
         <div class="run-toolbar">
-          <label class="run-selector">Suite <select id="benchmark-suite">
-            <option value="cold">Cold layout</option>
-            <option value="incremental">Incremental updates</option>
-          </select></label>
           <label class="run-selector">Run <select id="benchmark-run"></select></label>
           <p id="run-details" class="small"></p>
         </div>
         <p id="benchmark-methodology" class="small"></p>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Layout benchmark results"><table id="benchmark-results"></table></div>
         <figure class="benchmark-overview">
-          <figcaption id="benchmark-chart-caption" class="small" aria-live="polite">Further left is faster. The fastest visible mean per benchmark is 1×. Dots and 95% confidence bounds are divided by that fastest visible mean. The X axis is linear. Missing results have no dot.</figcaption>
+          <figcaption id="benchmark-chart-caption" class="small" aria-live="polite">Further left is faster. Mean times and 95% confidence bounds are divided by the workload node count, including the root, and shown in ns/node. The X axis is linear. Missing results have no dot.</figcaption>
           <label class="chart-mode small">View
             <select id="benchmark-chart-mode" aria-controls="benchmark-chart">
-              <option value="relative">Relative (× fastest)</option>
               <option value="milliseconds">Milliseconds</option>
               <option value="per-node" selected>Per-node (ns/node)</option>
             </select>
