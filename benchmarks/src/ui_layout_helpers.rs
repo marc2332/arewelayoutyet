@@ -119,5 +119,5 @@ fn reset_node(node: &mut UiNode) {
         }
     }
     let children = std::mem::take(&mut node.children);
-    *node = UiNode::with_children(node.style.clone(), children);
+    *node = UiNode::with_children(node.style().clone(), children);
 }
