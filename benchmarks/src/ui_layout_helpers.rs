@@ -1,7 +1,7 @@
 use ui_layout::{
-    AlignContent, AlignItems, BoxSizing, Display, FlexDirection, FlexWrap, InnerDisplay, ItemStyle,
-    JustifyContent, LayoutEngine, LayoutNode as UiNode, Length, LengthOrAuto, OuterDisplay,
-    SizeStyle, Spacing, Style,
+    AlignContent, AlignItems, AspectRatio, BoxSizing, Display, FlexDirection, FlexWrap, InnerDisplay,
+    ItemStyle, JustifyContent, LayoutEngine, LayoutNode as UiNode, Length, LengthOrAuto,
+    OuterDisplay, SizeStyle, Spacing, Style,
 };
 
 use crate::pangui_template::{BenchmarkSize, FlowDirection, LayoutNode, SizeMode, WrapMode};
@@ -10,17 +10,24 @@ fn is_mode(size: &Option<BenchmarkSize>, mode: SizeMode) -> bool {
     size.is_some_and(|size| size.mode == mode)
 }
 
-fn dimension(size: &Option<BenchmarkSize>) -> Option<LengthOrAuto> {
-    Some(match size {
+fn dimension(size: &Option<BenchmarkSize>) -> LengthOrAuto {
+    match size {
         Some(BenchmarkSize { mode: SizeMode::Pixels, value }) => Length::Px(*value).into(),
         Some(BenchmarkSize { mode: SizeMode::Percentage, value }) => {
             Length::Percent(*value * 100.0).into()
         }
-        Some(BenchmarkSize { mode: SizeMode::Ratio, .. }) => return None,
-        Some(BenchmarkSize { mode: SizeMode::Fit | SizeMode::Expand, .. }) | None => {
-            LengthOrAuto::Auto
+        _ => LengthOrAuto::Auto,
+    }
+}
+
+fn aspect_ratio_of(template: &LayoutNode) -> Option<AspectRatio> {
+    match (&template.width, &template.height) {
+        (Some(BenchmarkSize { mode: SizeMode::Ratio, value }), _) => Some(AspectRatio::new(*value)),
+        (_, Some(BenchmarkSize { mode: SizeMode::Ratio, value })) => {
+            Some(AspectRatio::new(1.0 / *value))
         }
-    })
+        _ => None,
+    }
 }
 
 fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
@@ -38,8 +45,8 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
         }
         _ => (0.0, 0.0, LengthOrAuto::Auto),
     };
-    let mut min_width = dimension(&template.min_width)?;
-    let mut min_height = dimension(&template.min_height)?;
+    let mut min_width = dimension(&template.min_width);
+    let mut min_height = dimension(&template.min_height);
     if is_mode(main_size, SizeMode::Expand) {
         if parent_is_row && template.min_width.is_none() {
             min_width = Length::Px(0.0).into();
@@ -53,12 +60,12 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
     let style = Style {
         display: Display::OutsideInner { outer: OuterDisplay::Block, inner: InnerDisplay::Flex },
         size: SizeStyle {
-            width: dimension(&template.width)?,
-            height: dimension(&template.height)?,
+            width: dimension(&template.width),
+            height: dimension(&template.height),
             min_width,
             min_height,
-            max_width: dimension(&template.max_width)?,
-            max_height: dimension(&template.max_height)?,
+            max_width: dimension(&template.max_width),
+            max_height: dimension(&template.max_height),
             ..Default::default()
         },
         item_style: ItemStyle { flex_grow, flex_shrink, flex_basis, ..Default::default() },
@@ -85,6 +92,7 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
         align_items: AlignItems::Stretch,
         justify_content: JustifyContent::Start,
         align_content: AlignContent::Start,
+        aspect_ratio: aspect_ratio_of(template),
         ..Default::default()
     };
     let children = template.children.iter().map(|child| node(child, is_row)).collect::<Option<Vec<_>>>()?;
@@ -111,13 +119,14 @@ impl UiLayoutTree {
     }
 }
 
-// Reconstruct nodes outside timing to discard private intrinsic-layout caches.
+// Invalidate the style-digest and layout caches through the public mutation API.
+// Dropping the StyleMut guard marks the node (and its subtree) dirty so the next
+// layout pass recomputes from scratch.
 fn reset_node(node: &mut UiNode) {
     for child in &mut node.children {
         if let Some(child) = child.node_mut() {
             reset_node(child);
         }
     }
-    let children = std::mem::take(&mut node.children);
-    *node = UiNode::with_children(node.style.clone(), children);
+    let _guard = node.style_mut();
 }
