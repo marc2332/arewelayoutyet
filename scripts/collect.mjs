@@ -76,11 +76,10 @@ const metadata = JSON.parse(execFileSync('cargo', [
 const versions = {};
 for (const packageInfo of metadata.packages) {
   const { name, source, version } = packageInfo;
-  if (name === 'taffy' && !source?.includes(upstream)) continue;
   const optimized = ['morphorm', 'torin'].includes(name) && source?.startsWith('git+');
   const library = optimized ? `${name}-optimized` : name;
   if (!selectedLibraries.has(library)) continue;
-  versions[library] = optimized ? `${version} (${source.split('#')[1]}, GitHub)` : version;
+  versions[library] = source?.startsWith('git+') ? `${version} (${source.split('#')[1]}, GitHub)` : version;
 }
 for (const library of selectedLibraries) {
   if (!versions[library]) throw new Error(`Missing resolved version for ${library}`);

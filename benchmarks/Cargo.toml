@@ -21,18 +21,17 @@ backer = { version = "=0.12.0", default-features = false, optional = true }
 ply-engine = { version = "=1.1.1", default-features = false, optional = true }
 rand = { version = "0.9" }
 rand_chacha = "0.9"
-taffy = { git = "https://github.com/DioxusLabs/taffy", rev = "4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6" }
-taffy_03 = { package = "taffy", version = "0.3", optional = true }
+taffy = { git = "https://github.com/DioxusLabs/taffy", rev = "d0ab9cf7344d702d2d24774d31e5237bde989c14" }
 yoga = { version = "0.5.0", optional = true }
 ordered-float = { version = "4", optional = true }
 slotmap = { version = "1.0.6", optional = true }
-morphorm = { version = "0.9.0", optional = true }
-morphorm_optimized = { package = "morphorm", git = "https://github.com/vizia/morphorm", rev = "04a25892b6ff0d31a5e16d91bdd38a5117ec7f1b", optional = true }
-torin = { version = "=0.5.0", optional = true }
-torin_optimized = { package = "torin", git = "https://github.com/marc2332/freya", rev = "6399bf7d4a73b463207d86c4e49ee8b556abcef3", optional = true }
+morphorm = { version = "0.10.0", optional = true }
+morphorm_optimized = { package = "morphorm", git = "https://github.com/vizia/morphorm", rev = "8128e72b09e4b1c3a0c26882d2e4830b7e2868a9", optional = true }
+torin = { version = "=0.5.4", optional = true }
+torin_optimized = { package = "torin", git = "https://github.com/marc2332/freya", rev = "718adc2d7090c514a1225d031693cc1eedc71dce", optional = true }
 keru_layout = { version = "=0.1.0", optional = true }
-hooke = { version = "=0.1.0", optional = true }
-ui_layout = { git = "https://github.com/098orin/ui_layout-rs", rev = "79488f8ca6f21cb458cad8dbdf91b6c3e96fccf5", optional = true }
+hooke = { version = "=0.1.1", optional = true }
+ui_layout = { git = "https://github.com/098orin/ui_layout-rs", rev = "b695f46ecb4df3eb68f4d92957959c76d770d377", optional = true }
 
 [features]
 cephal = ["dep:cephal"]
@@ -41,7 +40,6 @@ backer = ["dep:backer"]
 ply = ["dep:ply-engine"]
 yoga = ["dep:yoga", "dep:slotmap", "dep:ordered-float"]
 yoga-super-deep = ["yoga"]
-taffy03 = ["dep:taffy_03"]
 morphorm = ["dep:morphorm"]
 morphorm-optimized = ["morphorm", "dep:morphorm_optimized"]
 torin = ["dep:torin"]
@@ -50,7 +48,6 @@ keru_layout = ["dep:keru_layout"]
 hooke = ["dep:hooke"]
 ui-layout = ["dep:ui_layout"]
 content_size = ["taffy/content_size"]
-strict_provenance = ["taffy/strict_provenance"]
 small = []
 large = []
 grid-alternating-spans = []

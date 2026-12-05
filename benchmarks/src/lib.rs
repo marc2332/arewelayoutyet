@@ -7,9 +7,6 @@ pub mod pangui_template;
 pub mod taffy_helpers;
 pub use taffy_helpers::TaffyTreeBuilder;
 
-#[cfg(feature = "taffy03")]
-pub mod taffy_03_helpers;
-
 #[cfg(feature = "yoga")]
 pub mod yoga_helpers;
 #[cfg(feature = "yoga")]
