@@ -1119,8 +1119,8 @@ dependencies = [
 
 [[package]]
 name = "ui_layout"
-version = "0.12.1"
-source = "git+https://github.com/098orin/ui_layout-rs?rev=cffdbc4bc0e4f54b9a4466847528fbfa2127648a#cffdbc4bc0e4f54b9a4466847528fbfa2127648a"
+version = "0.13.4"
+source = "git+https://github.com/098orin/ui_layout-rs?rev=79488f8ca6f21cb458cad8dbdf91b6c3e96fccf5#79488f8ca6f21cb458cad8dbdf91b6c3e96fccf5"
 
 [[package]]
 name = "unicode-ident"
