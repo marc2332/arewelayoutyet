@@ -107,7 +107,7 @@ impl crate::incremental::IncrementalTree for UiLayoutTree {
                 .node_mut()
                 .unwrap_or_else(|| panic!("invalid node path"));
         }
-        node.style.size.height = Length::Px(height).into();
+        node.style_mut().size.height = Length::Px(height).into();
     }
 
     fn relayout(&mut self) {
@@ -152,14 +152,13 @@ impl UiLayoutTree {
     }
 }
 
-// Invalidate the style-digest and layout caches through the public mutation API.
-// Dropping the StyleMut guard marks the node (and its subtree) dirty so the next
-// layout pass recomputes from scratch.
+// Reconstruct each node to discard its private layout caches.
 fn reset_node(node: &mut UiNode) {
     for child in &mut node.children {
         if let Some(child) = child.node_mut() {
             reset_node(child);
         }
     }
-    let _guard = node.style_mut();
+    let children = std::mem::take(&mut node.children);
+    *node = UiNode::with_children(node.style().clone(), children);
 }
