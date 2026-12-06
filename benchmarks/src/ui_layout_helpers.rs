@@ -122,11 +122,16 @@ impl UiLayoutTree {
 // Invalidate the style-digest and layout caches through the public mutation API.
 // Dropping the StyleMut guard marks the node (and its subtree) dirty so the next
 // layout pass recomputes from scratch.
+// NOTE: the guard must actually write through DerefMut, otherwise `touched` stays
+// false and `dirty` is never set, causing the clean-child shortcut in
+// refresh_subtree_hash to skip re-hashing and return stale cached boxes.
 fn reset_node(node: &mut UiNode) {
     for child in &mut node.children {
         if let Some(child) = child.node_mut() {
             reset_node(child);
         }
     }
-    let _guard = node.style_mut();
+    // Write through the guard so StyleMut::touched becomes true; on drop this
+    // sets LayoutNode::dirty = true, invalidating the cached subtree hash.
+    node.style_mut().display = node.style().display;
 }
