@@ -31,7 +31,7 @@ torin = { version = "=0.5.4", optional = true }
 torin_optimized = { package = "torin", git = "https://github.com/marc2332/freya", rev = "718adc2d7090c514a1225d031693cc1eedc71dce", optional = true }
 keru_layout = { version = "=0.1.0", optional = true }
 hooke = { version = "=0.1.1", optional = true }
-ui_layout = { git = "https://github.com/098orin/ui_layout-rs", rev = "b695f46ecb4df3eb68f4d92957959c76d770d377", optional = true }
+ui_layout = { git = "https://github.com/098orin/ui_layout-rs", rev = "c9243cc7bdc2353debb05258dbe18d905e32251a", optional = true }
 
 [features]
 cephal = ["dep:cephal"]
