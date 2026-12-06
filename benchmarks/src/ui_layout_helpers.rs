@@ -1,7 +1,7 @@
 use ui_layout::{
-    AlignContent, AlignItems, AspectRatio, BoxSizing, Display, FlexDirection, FlexWrap, InnerDisplay,
-    ItemStyle, JustifyContent, LayoutEngine, LayoutNode as UiNode, Length, LengthOrAuto,
-    OuterDisplay, SizeStyle, Spacing, Style,
+    AlignContent, AlignItems, AspectRatio, BoxSizing, Display, FlexDirection, FlexWrap,
+    InnerDisplay, ItemStyle, JustifyContent, LayoutEngine, LayoutNode as UiNode, Length,
+    LengthOrAuto, OuterDisplay, SizeStyle, Spacing, Style,
 };
 
 use crate::pangui_template::{BenchmarkSize, FlowDirection, LayoutNode, SizeMode, WrapMode};
@@ -12,20 +12,34 @@ fn is_mode(size: &Option<BenchmarkSize>, mode: SizeMode) -> bool {
 
 fn dimension(size: &Option<BenchmarkSize>) -> LengthOrAuto {
     match size {
-        Some(BenchmarkSize { mode: SizeMode::Pixels, value }) => Length::Px(*value).into(),
-        Some(BenchmarkSize { mode: SizeMode::Percentage, value }) => {
-            Length::Percent(*value * 100.0).into()
-        }
+        Some(BenchmarkSize {
+            mode: SizeMode::Pixels,
+            value,
+        }) => Length::Px(*value).into(),
+        Some(BenchmarkSize {
+            mode: SizeMode::Percentage,
+            value,
+        }) => Length::Percent(*value * 100.0).into(),
         _ => LengthOrAuto::Auto,
     }
 }
 
 fn aspect_ratio_of(template: &LayoutNode) -> Option<AspectRatio> {
     match (&template.width, &template.height) {
-        (Some(BenchmarkSize { mode: SizeMode::Ratio, value }), _) => Some(AspectRatio::new(*value)),
-        (_, Some(BenchmarkSize { mode: SizeMode::Ratio, value })) => {
-            Some(AspectRatio::new(1.0 / *value))
-        }
+        (
+            Some(BenchmarkSize {
+                mode: SizeMode::Ratio,
+                value,
+            }),
+            _,
+        ) => Some(AspectRatio::new(*value)),
+        (
+            _,
+            Some(BenchmarkSize {
+                mode: SizeMode::Ratio,
+                value,
+            }),
+        ) => Some(AspectRatio::new(1.0 / *value)),
         _ => None,
     }
 }
@@ -37,12 +51,20 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
         (&template.height, &template.min_height)
     };
     let (flex_grow, flex_shrink, flex_basis) = match (main_size, main_minimum) {
-        (Some(BenchmarkSize { mode: SizeMode::Expand, value }), _) => {
-            (*value, 1.0, Length::Px(0.0).into())
-        }
-        (_, Some(BenchmarkSize { mode: SizeMode::Expand, value })) => {
-            (*value, 0.0, LengthOrAuto::Auto)
-        }
+        (
+            Some(BenchmarkSize {
+                mode: SizeMode::Expand,
+                value,
+            }),
+            _,
+        ) => (*value, 1.0, Length::Px(0.0).into()),
+        (
+            _,
+            Some(BenchmarkSize {
+                mode: SizeMode::Expand,
+                value,
+            }),
+        ) => (*value, 0.0, LengthOrAuto::Auto),
         _ => (0.0, 0.0, LengthOrAuto::Auto),
     };
     let mut min_width = dimension(&template.min_width);
@@ -58,7 +80,10 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
     let is_row = template.flow_direction == Some(FlowDirection::Horizontal);
     let gap = LengthOrAuto::from(Length::Px(template.gap.unwrap_or(0.0)));
     let style = Style {
-        display: Display::OutsideInner { outer: OuterDisplay::Block, inner: InnerDisplay::Flex },
+        display: Display::OutsideInner {
+            outer: OuterDisplay::Block,
+            inner: InnerDisplay::Flex,
+        },
         size: SizeStyle {
             width: dimension(&template.width),
             height: dimension(&template.height),
@@ -68,9 +93,18 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
             max_height: dimension(&template.max_height),
             ..Default::default()
         },
-        item_style: ItemStyle { flex_grow, flex_shrink, flex_basis, ..Default::default() },
+        item_style: ItemStyle {
+            flex_grow,
+            flex_shrink,
+            flex_basis,
+            ..Default::default()
+        },
         box_sizing: BoxSizing::BorderBox,
-        flex_direction: if is_row { FlexDirection::Row } else { FlexDirection::Column },
+        flex_direction: if is_row {
+            FlexDirection::Row
+        } else {
+            FlexDirection::Column
+        },
         flex_wrap: if template.wrap == Some(WrapMode::Auto) {
             FlexWrap::Wrap
         } else {
@@ -95,7 +129,11 @@ fn node(template: &LayoutNode, parent_is_row: bool) -> Option<UiNode> {
         aspect_ratio: aspect_ratio_of(template),
         ..Default::default()
     };
-    let children = template.children.iter().map(|child| node(child, is_row)).collect::<Option<Vec<_>>>()?;
+    let children = template
+        .children
+        .iter()
+        .map(|child| node(child, is_row))
+        .collect::<Option<Vec<_>>>()?;
     Some(UiNode::with_children(style, children))
 }
 
@@ -107,7 +145,11 @@ pub struct UiLayoutTree {
 
 impl UiLayoutTree {
     pub fn new(template: &LayoutNode, width: f32, height: f32) -> Option<Self> {
-        Some(Self { root: node(template, false)?, width, height })
+        Some(Self {
+            root: node(template, false)?,
+            width,
+            height,
+        })
     }
 
     pub fn mark_all_dirty(&mut self) {
