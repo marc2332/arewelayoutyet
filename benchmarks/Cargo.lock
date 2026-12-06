@@ -36,12 +36,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 
 [[package]]
-name = "arrayvec"
-version = "0.7.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
-
-[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -411,12 +405,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
-name = "grid"
-version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eec1c01eb1de97451ee0d60de7d81cf1e72aabefb021616027f3d1c3ec1c723c"
-
-[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -446,9 +434,9 @@ checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
 
 [[package]]
 name = "hooke"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa10e8868c5140bca32404d04cc832cc90071c03a6f7b04b2b3a4fdef22e5188"
+checksum = "2211950c5ff2fdedfd55c2125b6e26310c7eabeb209459fd0d62fb0a86b1692d"
 
 [[package]]
 name = "image"
@@ -610,9 +598,17 @@ dependencies = [
 
 [[package]]
 name = "morphorm"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0997abf77163b581acc08914106e206f6cc9eac30e4512b9a611dd8e6916b13"
+checksum = "a56efb595a007a78d2a4f570cfc1b1d23ef6f260c732d1a67364c460db5d8800"
+dependencies = [
+ "smallvec",
+]
+
+[[package]]
+name = "morphorm"
+version = "0.10.0"
+source = "git+https://github.com/vizia/morphorm?rev=8128e72b09e4b1c3a0c26882d2e4830b7e2868a9#8128e72b09e4b1c3a0c26882d2e4830b7e2868a9"
 dependencies = [
  "smallvec",
 ]
@@ -956,9 +952,9 @@ dependencies = [
 
 [[package]]
 name = "smallvec"
-version = "1.16.3"
+version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
+checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "syn"
@@ -984,21 +980,10 @@ dependencies = [
 
 [[package]]
 name = "taffy"
-version = "0.3.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1315457ccd9c3def787a18fae91914e623e4dcff019b64ce39f5268ded53d3d"
+version = "0.16.1"
+source = "git+https://github.com/DioxusLabs/taffy?rev=d0ab9cf7344d702d2d24774d31e5237bde989c14#d0ab9cf7344d702d2d24774d31e5237bde989c14"
 dependencies = [
- "arrayvec",
- "grid",
- "num-traits",
- "slotmap",
-]
-
-[[package]]
-name = "taffy"
-version = "0.15.0"
-source = "git+https://github.com/DioxusLabs/taffy?rev=4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6#4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6"
-dependencies = [
+ "rustc-hash",
  "serde",
  "slotmap",
  "smallvec",
@@ -1014,16 +999,17 @@ dependencies = [
  "criterion",
  "hooke",
  "keru_layout",
- "morphorm",
+ "morphorm 0.10.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "morphorm 0.10.0 (git+https://github.com/vizia/morphorm?rev=8128e72b09e4b1c3a0c26882d2e4830b7e2868a9)",
  "ordered-float",
  "ply-engine",
  "rand",
  "rand_chacha",
  "serde_json",
  "slotmap",
- "taffy 0.15.0",
- "taffy 0.3.19",
- "torin",
+ "taffy",
+ "torin 0.5.4",
+ "torin 0.6.0-alpha.3",
  "ui_layout",
  "yoga",
 ]
@@ -1040,9 +1026,23 @@ dependencies = [
 
 [[package]]
 name = "torin"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59dbe918e14912dc33da7b49f0310ed2c39f868629d7a7a332c518e507eb0b87"
+checksum = "7df0924fe98fb3afc38e072209a83222ec8f9e2b1aa5f145eb429b8ec7cd9448"
+dependencies = [
+ "euclid",
+ "hashbrown 0.16.1",
+ "itertools 0.14.0",
+ "libm",
+ "rustc-hash",
+ "serde",
+ "tracing",
+]
+
+[[package]]
+name = "torin"
+version = "0.6.0-alpha.3"
+source = "git+https://github.com/marc2332/freya?rev=718adc2d7090c514a1225d031693cc1eedc71dce#718adc2d7090c514a1225d031693cc1eedc71dce"
 dependencies = [
  "euclid",
  "hashbrown 0.16.1",

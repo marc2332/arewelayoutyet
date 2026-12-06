@@ -38,15 +38,15 @@ td a { text-decoration: none; }
 .used-by td small { display: block; margin-top: 5px; font-size: 10px; }
 .metric-badge { display: inline-block; max-width: 100%; vertical-align: middle; }
 tbody tr:hover { background: #222; }
-section[aria-labelledby="benchmark-heading"] { padding: 20px 0; }
-#benchmark-results { font-size: 12px; line-height: 1.3; }
-#benchmark-results caption { padding: 8px 12px; font-size: 11px; }
-#benchmark-results th, #benchmark-results td { padding: 7px 10px; min-width: 120px; }
-#benchmark-results th:first-child { min-width: 240px; }
-#benchmark-results thead th { padding: 10px 12px; font-size: 14px; }
-#benchmark-results th small { margin-top: 3px; }
-#benchmark-results td { font-variant-numeric: tabular-nums; }
-#benchmark-results td small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
+.benchmark-section { padding: 20px 0; }
+.benchmark-section table { font-size: 12px; line-height: 1.3; }
+.benchmark-section table caption { padding: 8px 12px; font-size: 11px; }
+.benchmark-section table th, .benchmark-section table td { padding: 7px 10px; min-width: 120px; }
+.benchmark-section table th:first-child { min-width: 240px; }
+.benchmark-section table thead th { padding: 10px 12px; font-size: 14px; }
+.benchmark-section table th small { margin-top: 3px; }
+.benchmark-section table td { font-variant-numeric: tabular-nums; }
+.benchmark-section table td small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
 .benchmark-overview { margin: 24px 0 0; }
 .chart-mode { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -65,7 +65,7 @@ section[aria-labelledby="benchmark-heading"] { padding: 20px 0; }
 .benchmark-actions > * { white-space: nowrap; }
 .run-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
 .run-toolbar p { margin: 0; }
-.chart-workload-toggle { width: 16px; height: 16px; margin: 1px; cursor: pointer; accent-color: #a1a1aa; }
+.chart-workload-toggle { width: 7px; height: 7px; margin: 1px; cursor: pointer; accent-color: #a1a1aa; }
 .run-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 12px; }
 .run-selector select, .chart-mode select { max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: inherit; font: inherit; }
 [hidden] { display: none !important; }

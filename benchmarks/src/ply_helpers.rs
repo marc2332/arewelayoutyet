@@ -207,6 +207,36 @@ fn valid_geometry(context: &PlyContext<()>, node: &PlyNode) -> bool {
         .all(|child| valid_geometry(context, child))
 }
 
+impl crate::incremental::IncrementalTree for PlyTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = &mut self.root;
+        for &index in path {
+            node = &mut node.children[index];
+        }
+        node.declaration.layout.sizing.height = Sizing::Fixed(height).into();
+    }
+
+    fn relayout(&mut self) {
+        self.compute_layout();
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        fn visit(tree: &PlyTree, node: &PlyNode, frames: &mut Vec<crate::incremental::Frame>) {
+            let bounds = tree
+                .context
+                .get_element_data(node.id.clone())
+                .unwrap_or_else(|| panic!("missing element"));
+            frames.push([bounds.x, bounds.y, bounds.width, bounds.height]);
+            for child in &node.children {
+                visit(tree, child, frames);
+            }
+        }
+        let mut frames = Vec::new();
+        visit(self, &self.root, &mut frames);
+        frames
+    }
+}
+
 pub struct PlyTree {
     pub context: PlyContext<()>,
     root: PlyNode,
@@ -229,9 +259,13 @@ impl PlyTree {
 
     pub fn layout_duration(&mut self) -> Duration {
         let start = Instant::now();
+        self.compute_layout();
+        start.elapsed()
+    }
+
+    pub fn compute_layout(&mut self) {
         self.context.begin_layout();
         declare(&mut self.context, &self.root);
         let _ = std::hint::black_box(self.context.end_layout());
-        start.elapsed()
     }
 }

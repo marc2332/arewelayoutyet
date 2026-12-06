@@ -1,3 +1,9 @@
+const incrementalModes = {
+  taffy: 'Incremental', yoga: 'Incremental', cephal: 'Incremental', hooke: 'Incremental', torin: 'Incremental', 'torin-optimized': 'Incremental',
+  morphorm: 'Subtree relayout', 'morphorm-optimized': 'Subtree relayout', keru_layout: 'Incremental measure, full placement',
+  'clay-layout': 'Full pass', 'ply-engine': 'Full pass', backer: 'Rebuild + full pass', ui_layout: 'Reset + full pass',
+};
+
 const labels = { yes: '● Supported', partial: '◐ Partial', different: '≈ Different model', no: '○ Not supported', unknown: '? Unverified' };
 const element = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -108,12 +114,18 @@ function formatTime(nanoseconds) {
   if (nanoseconds >= 1e3) return `${(nanoseconds / 1e3).toFixed(2)} µs`;
   return `${nanoseconds.toFixed(1)} ns`;
 }
-function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads = new Set()) {
-  const mode = document.querySelector('#benchmark-chart-mode').value;
-  const logarithmic = document.querySelector('#benchmark-chart-scale').value === 'log';
+function benchmarkQuery(section, selector) {
+  const prefix = section.dataset.suite === 'incremental' ? 'incremental-' : '';
+  return section.querySelector(selector.replace(/#([\w-]+)/g, `#${prefix}$1`));
+}
+function renderBenchmarkChart(section, run, libraries, scenarios, hiddenLibraries, hiddenWorkloads = new Set()) {
+  const query = selector => benchmarkQuery(section, selector);
+  const prefix = section.dataset.suite === 'incremental' ? 'incremental-' : '';
+  const mode = query('#benchmark-chart-mode').value;
+  const logarithmic = query('#benchmark-chart-scale').value === 'log';
   const outlierThreshold = 15;
-  const hideOutliers = !logarithmic && !document.querySelector('#benchmark-chart-outliers').checked;
-  document.querySelector('#benchmark-chart-outliers-control').hidden = logarithmic;
+  const hideOutliers = !logarithmic && !query('#benchmark-chart-outliers').checked;
+  query('#benchmark-chart-outliers-control').hidden = logarithmic;
 
   const scaleLabel = logarithmic ? 'log' : 'linear';
   const relativeMode = mode === 'relative';
@@ -129,7 +141,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
   };
   const missingCounts = perNode && scenarios.some(scenario => !hiddenWorkloads.has(scenario) && !hasNodeCount(scenario));
   const outlierNote = hideOutliers ? ` Means above ${outlierThreshold}× the fastest visible mean in each workload are hidden and excluded from the axis range. Enable Show outliers to include them.` : '';
-  document.querySelector('#benchmark-chart-caption').textContent = captions[mode] + outlierNote + (missingCounts ? ' Workloads without recorded node counts are omitted.' : '');
+  query('#benchmark-chart-caption').textContent = captions[mode] + outlierNote + (missingCounts ? ' Workloads without recorded node counts are omitted.' : '');
 
   const namespace = 'http://www.w3.org/2000/svg';
   const svgElement = (tag, attributes = {}, text) => {
@@ -143,8 +155,8 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
   const top = 62;
   const width = 1120;
   const right = width - 32;
-  const laneHeight = 16;
-  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', torin: '#34d399', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
+  const laneHeight = 12;
+  const colors = { taffy: '#60a5fa', morphorm: '#c084fc', 'morphorm-optimized': '#e879f9', torin: '#34d399', 'torin-optimized': '#2dd4bf', yoga: '#fb923c', ui_layout: '#fb7185', 'clay-layout': '#facc15', 'ply-engine': '#22d3ee', backer: '#e2e8f0', cephal: '#f472b6', keru_layout: '#a3e635', hooke: '#818cf8' };
   const visibleLibraries = libraries.filter(library => !hiddenLibraries.has(library.id));
   const measurements = scenarios.map(scenario => {
     const nodeCount = run.node_counts?.[scenario];
@@ -201,20 +213,20 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
       const horizontal = positionX(result.mean_ns / divisor);
       const lower = positionX(result.lower_ns / divisor);
       const upper = positionX(result.upper_ns / divisor);
-      const labelWidth = library.name.length * 7;
+      const labelWidth = library.name.length * 5;
       const labelOnLeft = horizontal + 12 + labelWidth > width - 16;
-      const start = Math.min(lower, horizontal - 6, labelOnLeft ? horizontal - 15 - labelWidth : horizontal);
-      const end = Math.max(upper, horizontal + 6, labelOnLeft ? horizontal : horizontal + 15 + labelWidth);
+      const start = Math.min(lower, horizontal - 4.5, labelOnLeft ? horizontal - 12 - labelWidth : horizontal);
+      const end = Math.max(upper, horizontal + 4.5, labelOnLeft ? horizontal : horizontal + 12 + labelWidth);
       return [{ id: library.id, result, horizontal, lower, upper, labelOnLeft, start, end }];
     }).sort((first, second) => first.start - second.start);
     const laneEnds = [];
     for (const point of points) {
-      let lane = laneEnds.findIndex(end => end + 12 <= point.start);
+      let lane = laneEnds.findIndex(end => end + 8 <= point.start);
       if (lane === -1) lane = laneEnds.length;
       laneEnds[lane] = point.end;
       point.lane = lane;
     }
-    const rowHeight = Math.max(32, laneEnds.length * laneHeight + 12);
+    const rowHeight = Math.max(28, laneEnds.length * laneHeight + 8);
     for (const point of points) {
       point.vertical = bottom + rowHeight / 2 + (point.lane - (laneEnds.length - 1) / 2) * laneHeight;
     }
@@ -225,45 +237,45 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
 
   const height = bottom + 56;
   const axisLabel = perNode ? `Average time per node (ns/node, ${scaleLabel} scale), faster to the left` : milliseconds ? `Mean time in milliseconds (${scaleLabel} scale), faster to the left` : `Relative mean time (${scaleLabel} scale), faster to the left`;
-  const svg = svgElement('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-labelledby': 'chart-title chart-description' });
+  const svg = svgElement('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-labelledby': `${prefix}chart-title ${prefix}chart-description` });
   svg.style.setProperty('--chart-width', `${width}px`);
   svg.append(
-    svgElement('title', { id: 'chart-title' }, perNode ? 'Per-node layout benchmark dot plots' : milliseconds ? 'Layout benchmark dot plots in milliseconds' : 'Relative layout benchmark dot plots'),
-    svgElement('desc', { id: 'chart-description' }, `Each benchmark has its own row. Labeled colored dots show library means, sharing lanes when their labels and confidence intervals do not overlap. ${captions[mode]}${outlierNote} Exact total times and confidence intervals are also available in the results table.`),
-    svgElement('text', { x: left, y: 22, fill: '#a1a1aa', 'font-size': 11 }, axisLabel),
-    svgElement('text', { x: left - 16, y: 22, 'text-anchor': 'end', fill: '#a1a1aa', 'font-size': 11 }, 'Benchmarks'),
-    svgElement('text', { x: (left + right) / 2, y: height - 12, 'text-anchor': 'middle', fill: '#a1a1aa', 'font-size': 11 }, axisLabel),
+    svgElement('title', { id: `${prefix}chart-title` }, perNode ? 'Per-node layout benchmark dot plots' : milliseconds ? 'Layout benchmark dot plots in milliseconds' : 'Relative layout benchmark dot plots'),
+    svgElement('desc', { id: `${prefix}chart-description` }, `Each benchmark has its own row. Labeled colored dots show library means, sharing lanes when their labels and confidence intervals do not overlap. ${captions[mode]}${outlierNote} Exact total times and confidence intervals are also available in the results table.`),
+    svgElement('text', { x: left, y: 22, fill: '#a1a1aa', 'font-size': 9 }, axisLabel),
+    svgElement('text', { x: left - 16, y: 22, 'text-anchor': 'end', fill: '#a1a1aa', 'font-size': 9 }, 'Benchmarks'),
+    svgElement('text', { x: (left + right) / 2, y: height - 12, 'text-anchor': 'middle', fill: '#a1a1aa', 'font-size': 9 }, axisLabel),
   );
 
   scenarios.forEach((scenario, index) => {
     const { vertical, height: rowHeight } = rows[index];
     const { outliers } = measurements[index];
-    const checkboxContainer = svgElement('foreignObject', { x: left - 32, y: vertical + rowHeight / 2 - 9, width: 20, height: 20 });
+    const checkboxContainer = svgElement('foreignObject', { x: left - 29, y: vertical + rowHeight / 2 - 4.5, width: 10, height: 10 });
     const checkbox = element('input');
     checkbox.type = 'checkbox';
-    checkbox.id = `chart-workload-${index}`;
+    checkbox.id = `${prefix}chart-workload-${index}`;
     checkbox.className = 'chart-workload-toggle';
     checkbox.checked = !hiddenWorkloads.has(scenario);
     checkbox.setAttribute('aria-label', `Show ${scenario.replaceAll('_', ' ')} in graph`);
-    checkbox.setAttribute('aria-controls', 'benchmark-chart');
+    checkbox.setAttribute('aria-controls', `${prefix}benchmark-chart`);
     checkbox.addEventListener('change', () => {
       if (checkbox.checked) hiddenWorkloads.delete(scenario);
       else hiddenWorkloads.add(scenario);
       const restoreFocus = document.activeElement === checkbox;
-      renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
-      if (restoreFocus) document.querySelector(`#chart-workload-${index}`).focus({ preventScroll: true });
+      renderBenchmarkChart(section, run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
+      if (restoreFocus) query(`#chart-workload-${index}`).focus({ preventScroll: true });
     });
     checkboxContainer.append(checkbox);
     svg.append(
       svgElement('rect', { x: 8, y: vertical, width: width - 16, height: rowHeight, fill: index % 2 === 0 ? '#1c1c1c' : '#181818' }),
       svgElement('line', { x1: 8, x2: width - 8, y1: vertical + rowHeight, y2: vertical + rowHeight, stroke: '#292929' }),
-      svgElement('text', { x: left - 42, y: vertical + rowHeight / 2 + (outliers.length ? -4 : 4), 'text-anchor': 'end', fill: hiddenWorkloads.has(scenario) ? '#71717a' : '#e4e4e7', 'font-size': 12 }, scenario.replaceAll('_', ' ')),
+      svgElement('text', { x: left - 42, y: vertical + rowHeight / 2 + (outliers.length ? -4 : 4), 'text-anchor': 'end', fill: hiddenWorkloads.has(scenario) ? '#71717a' : '#e4e4e7', 'font-size': 8 }, scenario.replaceAll('_', ' ')),
       checkboxContainer,
     );
     if (outliers.length) {
       const notice = svgElement('text', {
         x: left - 42, y: vertical + rowHeight / 2 + 12,
-        'text-anchor': 'end', fill: '#a1a1aa', 'font-size': 10,
+        'text-anchor': 'end', fill: '#a1a1aa', 'font-size': 8,
       }, `${outliers.length} outlier${outliers.length === 1 ? '' : 's'} hidden`);
       notice.append(svgElement('title', {}, outliers.map(result => {
         const library = libraries.find(library => library.id === result.library);
@@ -279,12 +291,12 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
     const label = relativeMode ? tick === 1 ? '1× fastest' : `${Number(tick.toPrecision(4))}×` : formatAbsolute(tick);
     svg.append(
       svgElement('line', { x1: horizontal, x2: horizontal, y1: top, y2: bottom, stroke: baseline ? '#71717a' : '#303030' }),
-      svgElement('text', { x: horizontal, y: top - 12, 'text-anchor': 'middle', fill: baseline ? '#e4e4e7' : '#a1a1aa', 'font-size': 11 }, label),
-      svgElement('text', { x: horizontal, y: bottom + 20, 'text-anchor': 'middle', fill: baseline ? '#e4e4e7' : '#a1a1aa', 'font-size': 11 }, label),
+      svgElement('text', { x: horizontal, y: top - 12, 'text-anchor': 'middle', fill: baseline ? '#e4e4e7' : '#a1a1aa', 'font-size': 9 }, label),
+      svgElement('text', { x: horizontal, y: bottom + 20, 'text-anchor': 'middle', fill: baseline ? '#e4e4e7' : '#a1a1aa', 'font-size': 9 }, label),
     );
   }
 
-  const legend = document.querySelector('#benchmark-chart-legend');
+  const legend = query('#benchmark-chart-legend');
   legend.replaceChildren();
   const seriesGroups = [];
   const highlight = selected => {
@@ -312,10 +324,10 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
         svgElement('line', { x1: lower, x2: upper, y1: vertical, y2: vertical, stroke: color, 'stroke-width': 1.5 }),
         svgElement('line', { x1: lower, x2: lower, y1: vertical - 2.5, y2: vertical + 2.5, stroke: color, 'stroke-width': 1.5 }),
         svgElement('line', { x1: upper, x2: upper, y1: vertical - 2.5, y2: vertical + 2.5, stroke: color, 'stroke-width': 1.5 }),
-        svgElement('circle', { cx: horizontal, cy: vertical, r: 5, fill: color, stroke: '#181818', 'stroke-width': 1 }),
+        svgElement('circle', { cx: horizontal, cy: vertical, r: 3.5, fill: color, stroke: '#181818', 'stroke-width': 1 }),
         svgElement('text', {
-          x: horizontal + (labelOnLeft ? -12 : 12), y: vertical + 4,
-          'text-anchor': labelOnLeft ? 'end' : 'start', fill: color, 'font-size': 11,
+          x: horizontal + (labelOnLeft ? -9 : 9), y: vertical + 3,
+          'text-anchor': labelOnLeft ? 'end' : 'start', fill: color, 'font-size': 7,
           stroke: '#181818', 'stroke-width': 3, 'stroke-linejoin': 'round', 'paint-order': 'stroke',
         }, library.name),
       );
@@ -328,7 +340,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
     const hasMeasurements = run.results.some(result => result.library === library.id && (!perNode || hasNodeCount(result.scenario)));
     button.disabled = !hasMeasurements;
     button.setAttribute('aria-pressed', String(hasMeasurements && !hiddenLibraries.has(library.id)));
-    button.setAttribute('aria-controls', 'benchmark-chart');
+    button.setAttribute('aria-controls', `${prefix}benchmark-chart`);
     button.title = hasMeasurements ? `Toggle ${library.name}. Hover or focus to highlight.` : `${library.name}: no measurements in this run`;
     const swatch = element('span', undefined, 'chart-swatch');
     swatch.style.color = color;
@@ -340,7 +352,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
       if (visible) hiddenLibraries.delete(library.id);
       else hiddenLibraries.add(library.id);
       const restoreFocus = document.activeElement === button;
-      renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
+      renderBenchmarkChart(section, run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
       if (restoreFocus) legend.children[libraryIndex].focus({ preventScroll: true });
     });
     button.addEventListener('pointerenter', highlightCurrent);
@@ -350,7 +362,7 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
     legend.append(button);
   });
 
-  const chart = document.querySelector('#benchmark-chart');
+  const chart = query('#benchmark-chart');
   if (values.length || scenarios.some(scenario => hiddenWorkloads.has(scenario))) {
     chart.replaceChildren(svg);
   } else {
@@ -364,18 +376,60 @@ function renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hidden
     chart.replaceChildren(empty);
   }
 }
-function renderBenchmarks(history, libraries) {
+function renderBenchmarkSuites(history, libraries) {
+  const recordedLibraries = new Set(history.runs.flatMap(run => run.results.map(result => result.library)));
+  const optimizedNames = { morphorm: 'Morphorm (Optimized)', torin: 'Torin (optimized)' };
+  libraries = libraries.flatMap(library => {
+    const optimizedId = `${library.id}-optimized`;
+    return optimizedNames[library.id] && recordedLibraries.has(optimizedId)
+      ? [library, { ...library, id: optimizedId, name: optimizedNames[library.id] }]
+      : [library];
+  });
+  const freshSection = document.querySelector('.benchmark-section');
+  const incrementalSection = freshSection.cloneNode(true);
+  incrementalSection.dataset.suite = 'incremental';
+  for (const node of incrementalSection.querySelectorAll('[id]')) node.id = `incremental-${node.id}`;
+  for (const node of [incrementalSection, ...incrementalSection.querySelectorAll('[aria-labelledby], [aria-controls]')]) {
+    for (const attribute of ['aria-labelledby', 'aria-controls']) {
+      if (node.hasAttribute(attribute)) {
+        node.setAttribute(attribute, node.getAttribute(attribute).split(' ').map(id => `incremental-${id}`).join(' '));
+      }
+    }
+  }
+  freshSection.after(incrementalSection);
+  benchmarkQuery(incrementalSection, '#benchmark-heading').textContent = 'Incremental updates';
+  for (const section of [freshSection, incrementalSection]) {
+    const suite = section.dataset.suite;
+    const incremental = suite === 'incremental';
+    const runs = history.runs.map(run => ({
+      ...run,
+      suite,
+      results: run.results.filter(result => (result.suite ?? 'cold') === suite),
+    })).filter(run => run.results.length);
+    const mode = benchmarkQuery(section, '#benchmark-chart-mode');
+    if (incremental) mode.querySelector('[value="per-node"]').remove();
+    mode.value = incremental ? 'milliseconds' : 'per-node';
+    benchmarkQuery(section, '#benchmark-chart-scale').value = 'linear';
+    benchmarkQuery(section, '#benchmark-methodology').textContent = incremental
+      ? 'Warm-tree updates, including mutations, invalidation and layout. Local: 1,365 nodes. Propagation: 1,373 nodes. Batches: 16 changes across 4,993 nodes.'
+      : 'Cold layout. Construction and cache invalidation are outside timing. Layout semantics differ across engines.';
+    renderBenchmarks(section, { schema: history.schema, runs }, libraries);
+  }
+}
+
+function renderBenchmarks(section, history, libraries) {
+  const query = selector => benchmarkQuery(section, selector);
   if (history.schema !== 1 || !Array.isArray(history.runs)) throw new Error('Unsupported history format');
   const runs = [...history.runs].sort((first, second) => second.date.localeCompare(first.date));
-  const status = document.querySelector('#benchmark-status');
+  const status = query('#benchmark-status');
   if (!runs.length) {
     status.textContent = 'No measurements published yet.';
     return;
   }
-  const select = document.querySelector('#benchmark-run');
+  const select = query('#benchmark-run');
   select.replaceChildren();
   runs.forEach((run, index) => {
-    const option = element('option', `${new Date(run.date).toISOString().replace('T', ' ').slice(0, 19)} UTC${index === 0 ? ' (latest)' : ''}`);
+    const option = element('option', `${new Date(run.date).toISOString().replace('T', ' ').slice(0, 19)} UTC${run.source === 'local' ? ' (local, not CI)' : index === 0 ? ' (latest)' : ''}`);
     option.value = String(index);
     select.append(option);
   });
@@ -383,18 +437,19 @@ function renderBenchmarks(history, libraries) {
   const hiddenLibraries = new Set();
   const hiddenWorkloads = new Set();
   for (const control of ['#benchmark-chart-mode', '#benchmark-chart-scale', '#benchmark-chart-outliers']) {
-    document.querySelector(control).addEventListener('change', () => {
+    query(control).onchange = () => {
       const run = runs[Number(select.value)];
       const scenarios = [...new Set(run.results.map(result => result.scenario))].sort();
-      renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
-    });
+      renderBenchmarkChart(section, run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
+    };
   }
   const render = () => {
     const run = runs[Number(select.value)];
-    const table = document.querySelector('#benchmark-results');
+    const table = query('#benchmark-results');
     const frameLibraries = libraries.filter(library => ['clay-layout', 'ply-engine'].includes(library.id) && run.versions[library.id]).map(library => library.name);
     const timingNote = frameLibraries.length ? ` ${frameLibraries.join(' and ')} timings include native element declaration and render-command generation.` : '';
-    table.replaceChildren(element('caption', `Mean layout time, lower is faster. Ranges are 95% confidence intervals. Uncached layout, adapters can differ in semantics.${timingNote}`));
+    const timing = run.suite === 'incremental' ? 'Warm updates including mutations, invalidation and layout. Full-pass fallbacks are labelled in the headings.' : 'Uncached layout, adapters can differ in semantics.';
+    table.replaceChildren(element('caption', `Mean layout time, lower is faster. Ranges are 95% confidence intervals. ${timing}${timingNote}`));
     const head = element('thead');
     const headings = element('tr');
     const workloadHeading = element('th', 'Workload');
@@ -403,13 +458,16 @@ function renderBenchmarks(history, libraries) {
     for (const library of libraries) {
       const heading = element('th');
       heading.scope = 'col';
-      heading.append(link(library.name, library.url), element('small', run.versions[library.id] ?? 'Not measured'));
+      const measured = run.results.some(result => result.library === library.id);
+      const version = run.versions[library.id]?.replace(/\b[0-9a-f]{40}\b/gi, hash => hash.slice(0, 6));
+      heading.append(link(library.name, library.url), element('small', version ?? (measured ? 'Local build' : 'Not measured')));
+      if (run.suite === 'incremental' && measured) heading.append(element('small', incrementalModes[library.id]));
       headings.append(heading);
     }
     head.append(headings);
     const body = element('tbody');
     const scenarios = [...new Set(run.results.map(result => result.scenario))].sort();
-    renderBenchmarkChart(run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
+    renderBenchmarkChart(section, run, libraries, scenarios, hiddenLibraries, hiddenWorkloads);
     for (const scenario of scenarios) {
       const results = run.results.filter(result => result.scenario === scenario && libraries.some(library => library.id === result.library));
       const fastestMean = Math.min(...results.map(result => result.mean_ns));
@@ -441,13 +499,13 @@ function renderBenchmarks(history, libraries) {
       body.append(row);
     }
     table.append(head, body);
-    const details = document.querySelector('#run-details');
+    const details = query('#run-details');
     details.replaceChildren(`${run.cpu} · ${run.rustc} · ${run.runner}`);
     if (run.url) details.append(' · ', link('CI run', run.url));
-    status.textContent = `${runs.length} recorded ${runs.length === 1 ? 'run' : 'runs'}. Missing results are not zero time.`;
+    status.textContent = '';
   };
-  select.addEventListener('change', render);
-  document.querySelector('#benchmark-content').hidden = false;
+  select.onchange = render;
+  query('#benchmark-content').hidden = false;
   render();
 }
 async function main() {
@@ -466,10 +524,12 @@ async function main() {
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     if (!features) throw new Error('Library definitions unavailable');
-    renderBenchmarks(await response.json(), features.libraries);
+    renderBenchmarkSuites(await response.json(), features.libraries);
   } catch (error) {
-    document.querySelector('#benchmark-content').hidden = true;
-    document.querySelector('#benchmark-status').textContent = `Measurements unavailable. ${error.message}`;
+    for (const section of document.querySelectorAll('.benchmark-section')) {
+      benchmarkQuery(section, '#benchmark-content').hidden = true;
+      benchmarkQuery(section, '#benchmark-status').textContent = `Measurements unavailable. ${error.message}`;
+    }
   }
 }
 main();

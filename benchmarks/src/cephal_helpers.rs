@@ -154,6 +154,44 @@ fn build_node(tree: &mut Tree<()>, node: &LayoutNode, parent_is_row: bool) -> No
     tree.new_with_children(style(node, parent_is_row), &children)
 }
 
+impl crate::incremental::IncrementalTree for CephalTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = self.root;
+        for &index in path {
+            node = self
+                .tree
+                .children(node)
+                .nth(index)
+                .unwrap_or_else(|| panic!("invalid node path"));
+        }
+        let mut style = self.tree.style(node).clone();
+        style.size.height = Dimension::length(height);
+        self.tree.set_style(node, style);
+    }
+
+    fn relayout(&mut self) {
+        self.compute_layout();
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        fn visit(tree: &Tree<()>, node: NodeId, frames: &mut Vec<crate::incremental::Frame>) {
+            let layout = tree.layout(node);
+            frames.push([
+                layout.location.x,
+                layout.location.y,
+                layout.size.width,
+                layout.size.height,
+            ]);
+            for child in tree.children(node) {
+                visit(tree, child, frames);
+            }
+        }
+        let mut frames = Vec::new();
+        visit(&self.tree, self.root, &mut frames);
+        frames
+    }
+}
+
 pub struct CephalTree {
     tree: Tree<()>,
     root: NodeId,

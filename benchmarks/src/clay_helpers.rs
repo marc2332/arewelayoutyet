@@ -169,8 +169,41 @@ fn declare<'clay: 'render, 'render>(
     });
 }
 
+impl crate::incremental::IncrementalTree for ClayTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = &mut self.root;
+        for &index in path {
+            node = &mut node.children[index];
+        }
+        node.declaration.layout().height(Sizing::Fixed(height));
+    }
+
+    fn relayout(&mut self) {
+        self.compute_layout();
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        unsafe { clay_layout::Clay_SetCurrentContext(self.context) };
+        fn visit(tree: &ClayTree, node: &ClayNode, index: &mut u32, frames: &mut Vec<crate::incremental::Frame>) {
+            let bounds = tree
+                .clay
+                .bounding_box(element_id(*index))
+                .unwrap_or_else(|| panic!("missing element {index}"));
+            *index += 1;
+            frames.push([bounds.x, bounds.y, bounds.width, bounds.height]);
+            for child in &node.children {
+                visit(tree, child, index, frames);
+            }
+        }
+        let mut frames = Vec::new();
+        visit(self, &self.root, &mut 0, &mut frames);
+        frames
+    }
+}
+
 pub struct ClayTree {
     clay: Clay,
+    context: *mut clay_layout::Clay_Context,
     root: ClayNode,
 }
 
@@ -180,17 +213,27 @@ impl ClayTree {
         let root = translate(template, &mut count)?;
         let capacity = i32::try_from(count.checked_add(16)?.max(8192)).ok()?;
         // Set the global limit before Clay allocates its arena.
-        unsafe { clay_layout::Clay_SetMaxElementCount(capacity) };
+        unsafe {
+            clay_layout::Clay_SetCurrentContext(std::ptr::null_mut());
+            clay_layout::Clay_SetMaxElementCount(capacity);
+        };
         let clay = Clay::new((width, height).into());
-        Some(Self { clay, root })
+        let context = unsafe { clay_layout::Clay_GetCurrentContext() };
+        Some(Self { clay, context, root })
     }
 
     pub fn layout_duration(&mut self) -> Duration {
         let start = Instant::now();
+        self.compute_layout();
+        start.elapsed()
+    }
+
+    pub fn compute_layout(&mut self) {
+        // The owned Clay arena keeps this context alive across layouts.
+        unsafe { clay_layout::Clay_SetCurrentContext(self.context) };
         let mut scope = self.clay.begin::<(), ()>();
         declare(&mut scope, &self.root);
         let _ = std::hint::black_box(scope.end());
-        start.elapsed()
     }
 }
 

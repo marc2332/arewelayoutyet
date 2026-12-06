@@ -21,6 +21,67 @@ mod tf {
 }
 use tf::Style as TaffyStyle;
 
+pub struct YogaIncrementalTree {
+    tree: yg::YogaTree,
+    nodes: Vec<(yg::NodeId, Vec<usize>)>,
+    root: usize,
+}
+
+impl YogaIncrementalTree {
+    pub fn new(template: &crate::pangui_template::LayoutNode) -> Self {
+        fn build(
+            tree: &mut yg::YogaTree,
+            nodes: &mut Vec<(yg::NodeId, Vec<usize>)>,
+            node: &crate::pangui_template::LayoutNode,
+        ) -> usize {
+            let children: Vec<_> = node.children.iter().map(|child| build(tree, nodes, child)).collect();
+            let child_ids: Vec<_> = children.iter().map(|&index| nodes[index].0).collect();
+            let id = create_yg_node(tree, &crate::incremental::flex_style(node), &child_ids);
+            let index = nodes.len();
+            nodes.push((id, children));
+            index
+        }
+        let mut tree = SlotMap::new();
+        let mut nodes = Vec::new();
+        let root = build(&mut tree, &mut nodes, template);
+        Self { tree, nodes, root }
+    }
+}
+
+impl crate::incremental::IncrementalTree for YogaIncrementalTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut node = self.root;
+        for &index in path {
+            node = self.nodes[node].1[index];
+        }
+        self.tree[self.nodes[node].0].set_height(yg::StyleUnit::Point(yg::OrderedFloat(height)));
+    }
+
+    fn relayout(&mut self) {
+        self.tree[self.nodes[self.root].0].calculate_layout(
+            crate::incremental::VIEWPORT,
+            crate::incremental::VIEWPORT,
+            yg::Direction::LTR,
+        );
+        std::hint::black_box(&self.tree);
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        self.nodes
+            .iter()
+            .map(|&(id, _)| {
+                let node = &self.tree[id];
+                [
+                    node.get_layout_left(),
+                    node.get_layout_top(),
+                    node.get_layout_width(),
+                    node.get_layout_height(),
+                ]
+            })
+            .collect()
+    }
+}
+
 pub struct YogaTreeBuilder<R: Rng, G: GenStyle<TaffyStyle>> {
     rng: R,
     style_generator: G,

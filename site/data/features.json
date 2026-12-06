@@ -1,17 +1,17 @@
 {
   "reviewed": "2026-11-03",
   "libraries": [
-    {"id": "taffy", "name": "Taffy", "version": "0.15.0 (pinned Git)", "releaseDate": "2026-10-12", "usedBy": [{"name": "Bevy", "url": "https://bevyengine.org/"}, {"name": "Zed / GPUI", "url": "https://github.com/zed-industries/zed/tree/main/crates/gpui"}, {"name": "Floem", "url": "https://github.com/lapce/floem"}, {"name": "Blitz", "url": "https://github.com/DioxusLabs/blitz"}], "url": "https://crates.io/crates/taffy", "source": "https://github.com/DioxusLabs/taffy/tree/4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6/src/style"},
-    {"id": "morphorm", "name": "Morphorm", "version": "0.9.0", "releaseDate": "2026-07-17", "usedBy": [{"name": "Vizia", "url": "https://github.com/vizia/vizia"}], "url": "https://crates.io/crates/morphorm", "source": "https://docs.rs/morphorm/0.9.0/morphorm/node/trait.Node.html"},
-    {"id": "torin", "name": "Torin", "version": "0.5.0", "releaseDate": "2026-10-11", "usedBy": [{"name": "Freya", "url": "https://freyaui.dev/"}], "url": "https://crates.io/crates/torin", "source": "https://docs.rs/torin/0.5.0/torin/node/struct.Node.html"},
+    {"id": "taffy", "name": "Taffy", "version": "0.16.1 (pinned Git)", "releaseDate": "2026-11-30", "usedBy": [{"name": "Bevy", "url": "https://bevyengine.org/"}, {"name": "Zed / GPUI", "url": "https://github.com/zed-industries/zed/tree/main/crates/gpui"}, {"name": "Floem", "url": "https://github.com/lapce/floem"}, {"name": "Blitz", "url": "https://github.com/DioxusLabs/blitz"}, {"name": "others", "url": "https://github.com/DioxusLabs/taffy#readme"}], "url": "https://crates.io/crates/taffy", "source": "https://github.com/DioxusLabs/taffy/tree/d0ab9cf7344d702d2d24774d31e5237bde989c14/src/style"},
+    {"id": "morphorm", "name": "Morphorm", "version": "0.10.0", "releaseDate": "2026-12-01", "usedBy": [{"name": "Vizia", "url": "https://github.com/vizia/vizia"}], "url": "https://crates.io/crates/morphorm", "source": "https://docs.rs/morphorm/0.10.0/morphorm/node/trait.Node.html"},
+    {"id": "torin", "name": "Torin", "version": "0.5.4", "releaseDate": "2026-11-22", "usedBy": [{"name": "Freya", "url": "https://freyaui.dev/"}], "url": "https://crates.io/crates/torin", "source": "https://docs.rs/torin/0.5.4/torin/node/struct.Node.html"},
     {"id": "yoga", "name": "yoga-rs", "version": "0.5.0 (C++ bindings)", "releaseDate": "2025-01-16", "usedBy": [{"name": "React Native", "url": "https://reactnative.dev/", "note": "Uses the C++ Yoga engine, not the Rust bindings."}], "url": "https://crates.io/crates/yoga", "source": "https://docs.rs/yoga/0.5.0/yoga/struct.Node.html"},
-    {"id": "ui_layout", "name": "ui-layout (WIP 🚧)", "version": "0.13.4 (pinned Git, WIP)", "releaseDate": "2026-12-01", "usedBy": [{"name": "Orinium", "url": "https://github.com/orinium-browser/orinium"}, {"name": "ViewKit", "url": "https://github.com/mochiOS/ViewKit"}], "url": "https://crates.io/crates/ui_layout", "source": "https://github.com/098orin/ui_layout-rs/blob/c9243cc7bdc2353debb05258dbe18d905e32251a/src/style.rs"},
+    {"id": "ui_layout", "name": "ui-layout (WIP 🚧)", "version": "0.13.4 (pinned Git, WIP)", "releaseDate": "2026-12-05", "usedBy": [{"name": "Orinium", "url": "https://github.com/orinium-browser/orinium"}, {"name": "ViewKit", "url": "https://github.com/mochiOS/ViewKit"}], "url": "https://crates.io/crates/ui_layout", "source": "https://github.com/098orin/ui_layout-rs/blob/c9243cc7bdc2353debb05258dbe18d905e32251a/src/style.rs"},
     {"id": "clay-layout", "name": "clay-rs", "version": "0.4.0 (C bindings)", "releaseDate": "2025-06-03", "usedBy": [], "url": "https://crates.io/crates/clay-layout", "source": "https://docs.rs/clay-layout/0.4.0/clay_layout/layout/index.html"},
     {"id": "ply-engine", "name": "Ply", "version": "1.1.1", "releaseDate": "2026-04-07", "usedBy": [], "url": "https://crates.io/crates/ply-engine", "source": "https://docs.rs/ply-engine/1.1.1/ply_engine/layout/index.html"},
     {"id": "backer", "name": "Backer", "version": "0.12.0", "releaseDate": "2026-05-30", "usedBy": [], "url": "https://crates.io/crates/backer", "source": "https://docs.rs/backer/0.12.0/backer/struct.Layout.html"},
-    {"id": "cephal", "name": "Cephal", "version": "0.2.0 (pinned Git)", "releaseDate": "2026-10-22", "usedBy": [], "url": "https://github.com/zortax/cephal", "source": "https://github.com/zortax/cephal/tree/9e77f9100ab3b2f55ade85dd5f24bb987fd28982/src/style"},
+    {"id": "cephal", "name": "Cephal", "version": "0.2.0 (pinned Git)", "releaseDate": "2026-10-22", "usedBy": [{"name": "zgui", "url": "https://github.com/zortax/zgui"}], "url": "https://github.com/zortax/cephal", "source": "https://github.com/zortax/cephal/tree/9e77f9100ab3b2f55ade85dd5f24bb987fd28982/src/style"},
     {"id": "keru_layout", "name": "keru_layout", "version": "0.1.0", "releaseDate": "2026-11-03", "usedBy": [{"name": "keru", "url": "https://github.com/kekelp/keru"}], "url": "https://crates.io/crates/keru_layout", "source": "https://docs.rs/keru_layout/0.1.0/keru_layout/struct.LayoutParams.html"},
-    {"id": "hooke", "name": "hooke", "version": "0.1.0", "releaseDate": "2026-11-11", "usedBy": [], "url": "https://crates.io/crates/hooke", "source": "https://docs.rs/hooke/0.1.0/hooke/struct.Style.html"}
+    {"id": "hooke", "name": "hooke", "version": "0.1.1", "releaseDate": "2026-11-11", "usedBy": [], "url": "https://crates.io/crates/hooke", "source": "https://docs.rs/hooke/0.1.1/hooke/struct.Style.html"}
   ],
   "features": [
     {"name": "Horizontal and vertical stacks", "support": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "note": "Row and column flows. This does not imply CSS flexbox conformance."},
@@ -23,15 +23,15 @@
     {"name": "Minimum and maximum sizes", "support": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "note": "Lower and upper size constraints."},
     {"name": "Padding and gaps", "support": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "note": "Inner spacing and spacing between children."},
     {"name": "In-flow margins", "support": ["yes", "no", "yes", "yes", "yes", "no", "no", "no", "yes", "no", "yes"], "note": "Morphorm's edge spacing applies to absolute nodes, not in-flow margins. Clay, Ply, Backer, and Keru Layout have padding and gaps, but no in-flow margin property. These adapters skip margin templates."},
-    {"name": "Aspect ratio property", "support": ["yes", "yes", "no", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "note": "Torin adapters skip ratio templates because the benchmarked version has no aspect-ratio style property. ui_layout has Style::aspect_ratio deriving the auto axis from width / height, following Chromium's results for block, flex, and grid combinations. Backer provides aspect_width and aspect_height, but the shared ratio workload is skipped because it also requires percentages.", "sources": {"clay-layout": "https://docs.rs/clay-layout/0.4.0/clay_layout/struct.Declaration.html#method.aspect_ratio", "ply-engine": "https://docs.rs/ply-engine/1.1.1/ply_engine/engine/struct.ElementDeclaration.html#structfield.aspect_ratio", "backer": "https://docs.rs/backer/0.12.0/backer/struct.Layout.html#method.aspect_height", "keru_layout": "https://docs.rs/keru_layout/0.1.0/keru_layout/enum.Size.html#variant.AspectRatio", "hooke": "https://docs.rs/hooke/0.1.0/hooke/struct.Style.html#method.with_aspect_ratio"}},
+    {"name": "Aspect ratio property", "support": ["yes", "yes", "no", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "note": "Torin adapters skip ratio templates because the benchmarked version has no aspect-ratio style property. ui_layout has Style::aspect_ratio deriving the auto axis from width / height, following Chromium's results for block, flex, and grid combinations. Backer provides aspect_width and aspect_height, but the shared ratio workload is skipped because it also requires percentages.", "sources": {"clay-layout": "https://docs.rs/clay-layout/0.4.0/clay_layout/struct.Declaration.html#method.aspect_ratio", "ply-engine": "https://docs.rs/ply-engine/1.1.1/ply_engine/engine/struct.ElementDeclaration.html#structfield.aspect_ratio", "backer": "https://docs.rs/backer/0.12.0/backer/struct.Layout.html#method.aspect_height", "keru_layout": "https://docs.rs/keru_layout/0.1.0/keru_layout/enum.Size.html#variant.AspectRatio", "hooke": "https://docs.rs/hooke/0.1.1/hooke/struct.Style.html#method.with_aspect_ratio"}},
     {
       "name": "Custom content measurement",
       "support": ["yes", "yes", "yes", "yes", "yes", "partial", "partial", "yes", "yes", "partial", "yes"],
       "note": "Taffy has a measurement callback, Morphorm has Node::content_size, Torin has LayoutMeasurer, Yoga has a measure function, and ui_layout has CustomLayouter. Cephal has compute_layout_with_measure, and hooke has the Measure trait for measured leaves. Backer offers dynamic_width and dynamic_height measurement callbacks. These hooks are not built-in text shaping or text measurement engines. Clay, Ply, and Keru Layout expose text measurement callbacks, not general arbitrary-content measurement hooks.",
       "sources": {
-        "taffy": "https://github.com/DioxusLabs/taffy/blob/4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6/src/tree/taffy_tree.rs",
-        "morphorm": "https://docs.rs/morphorm/0.9.0/morphorm/node/trait.Node.html#tymethod.content_size",
-        "torin": "https://docs.rs/torin/0.5.0/torin/custom_measurer/trait.LayoutMeasurer.html",
+        "taffy": "https://github.com/DioxusLabs/taffy/blob/d0ab9cf7344d702d2d24774d31e5237bde989c14/src/tree/taffy_tree.rs",
+        "morphorm": "https://docs.rs/morphorm/0.10.0/morphorm/node/trait.Node.html#tymethod.content_size",
+        "torin": "https://docs.rs/torin/0.5.4/torin/custom_measurer/trait.LayoutMeasurer.html",
         "yoga": "https://docs.rs/yoga/0.5.0/yoga/struct.Node.html#method.set_measure_func",
         "ui_layout": "https://github.com/098orin/ui_layout-rs/blob/c9243cc7bdc2353debb05258dbe18d905e32251a/src/custom_layouter.rs",
         "clay-layout": "https://docs.rs/clay-layout/0.4.0/clay_layout/struct.Clay.html#method.set_measure_text_function",
@@ -39,7 +39,7 @@
         "backer": "https://docs.rs/backer/0.12.0/backer/struct.Layout.html#method.dynamic_height",
         "cephal": "https://github.com/zortax/cephal/blob/9e77f9100ab3b2f55ade85dd5f24bb987fd28982/src/owned/mod.rs",
         "keru_layout": "https://docs.rs/keru_layout/0.1.0/keru_layout/trait.TreeAdapter.html#tymethod.measure_text_width",
-        "hooke": "https://docs.rs/hooke/0.1.0/hooke/trait.Measure.html"
+        "hooke": "https://docs.rs/hooke/0.1.1/hooke/trait.Measure.html"
       }
     },
     {"name": "CSS block layout", "support": ["yes", "no", "no", "no", "yes", "no", "no", "no", "yes", "no", "no"], "note": "Taffy, Cephal, and ui_layout implement CSS-style block formatting. Morphorm, Torin, Clay, Ply, Backer, and Keru Layout stacks are not CSS block layout. Yoga and hooke are flexbox engines without CSS block layout."},
@@ -48,15 +48,15 @@
       "support": ["yes", "partial", "no", "yes", "no", "no", "no", "no", "yes", "no", "partial"],
       "note": "Taffy, Cephal, and Yoga round layout output to a pixel grid. Morphorm rounds some percentage sizes and stretch allocations, but does not guarantee pixel-aligned output for all coordinates. Torin has scaling helpers but no built-in output-snapping pass. ui_layout's round() length expression does not round all layout output. Clay, Ply, Backer, and Keru Layout compute floating-point dimensions and positions without a pixel-grid rounding pass. hooke leaves layout output unrounded and provides a snap function that the host applies to each frame at mount time.",
       "sources": {
-        "taffy": "https://github.com/DioxusLabs/taffy/blob/4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6/src/tree/taffy_tree.rs#L609-L617",
-        "morphorm": "https://docs.rs/morphorm/0.9.0/src/morphorm/layout.rs.html#1349-1357",
-        "torin": "https://docs.rs/torin/0.5.0/src/torin/measure.rs.html",
+        "taffy": "https://github.com/DioxusLabs/taffy/blob/d0ab9cf7344d702d2d24774d31e5237bde989c14/src/tree/taffy_tree.rs#L619-L626",
+        "morphorm": "https://docs.rs/morphorm/0.10.0/src/morphorm/layout.rs.html#1365-1373",
+        "torin": "https://docs.rs/torin/0.5.4/src/torin/measure.rs.html",
         "yoga": "https://docs.rs/crate/yoga/0.5.0/source/src/yoga/yoga/algorithm/PixelGrid.cpp",
         "ui_layout": "https://github.com/098orin/ui_layout-rs/blob/c9243cc7bdc2353debb05258dbe18d905e32251a/src/engine.rs",
         "clay-layout": "https://docs.rs/crate/clay-layout/0.4.0/source/clay.h",
         "ply-engine": "https://docs.rs/crate/ply-engine/1.1.1/source/src/engine.rs",
         "backer": "https://docs.rs/crate/backer/0.12.0/source/src/passes.rs",
-        "hooke": "https://docs.rs/hooke/0.1.0/hooke/fn.snap.html"
+        "hooke": "https://docs.rs/hooke/0.1.1/hooke/fn.snap.html"
       }
     },
     {
@@ -64,16 +64,16 @@
       "support": ["yes", "no", "yes", "yes", "yes", "partial", "partial", "no", "yes", "yes", "yes"],
       "note": "Reuse unchanged measurements across layout passes and remeasure affected nodes. Taffy, Cephal, and Yoga cache layout results with dirty-node invalidation. hooke caches results in each node and invalidates them through style keys, measured-leaf content ids, and mutable access to children. Torin tracks dirty nodes and their layout dependencies. Morphorm recomputes the tree on each layout pass. ui_layout caches intrinsic layout results and invalidates them through the style mutation API (LayoutNode::style_mut). Clay and Ply cache text measurements, but rebuild element layout each frame rather than incrementally measuring a retained tree. Backer runs full resolve and allocation passes, without dirty-node invalidation. Keru Layout incrementally solves non-structural changes in cycle-free layouts, falling back to a full solve for structural changes.",
       "sources": {
-        "taffy": "https://github.com/DioxusLabs/taffy/blob/4e59968eda29ceeb0bbaeb3993c8cd38baa3d0a6/src/tree/taffy_tree.rs",
-        "morphorm": "https://docs.rs/morphorm/0.9.0/src/morphorm/layout.rs.html",
-        "torin": "https://docs.rs/torin/0.5.0/torin/torin/struct.Torin.html#method.invalidate",
+        "taffy": "https://github.com/DioxusLabs/taffy/blob/d0ab9cf7344d702d2d24774d31e5237bde989c14/src/tree/taffy_tree.rs",
+        "morphorm": "https://docs.rs/morphorm/0.10.0/src/morphorm/layout.rs.html",
+        "torin": "https://docs.rs/torin/0.5.4/torin/torin/struct.Torin.html#method.invalidate",
         "yoga": "https://www.yogalayout.dev/docs/advanced/incremental-layout",
         "ui_layout": "https://github.com/098orin/ui_layout-rs/blob/c9243cc7bdc2353debb05258dbe18d905e32251a/src/engine.rs",
         "clay-layout": "https://docs.rs/crate/clay-layout/0.4.0/source/clay.h",
         "ply-engine": "https://docs.rs/ply-engine/1.1.1/ply_engine/engine/struct.PlyContext.html#method.begin_layout",
         "backer": "https://docs.rs/crate/backer/0.12.0/source/src/passes.rs",
         "keru_layout": "https://docs.rs/keru_layout/0.1.0/keru_layout/trait.TreeAdapter.html#method.solve_layout_incremental",
-        "hooke": "https://docs.rs/hooke/0.1.0/hooke/struct.LayoutState.html"
+        "hooke": "https://docs.rs/hooke/0.1.1/hooke/struct.LayoutState.html"
       }
     }
   ]

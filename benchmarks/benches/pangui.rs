@@ -26,8 +26,6 @@ use taffy_benchmarks::hooke_helpers::HookeTree;
 use taffy_benchmarks::keru_layout_helpers::KeruLayoutTree;
 #[cfg(feature = "morphorm")]
 use taffy_benchmarks::morphorm_helpers::MorphormTree;
-#[cfg(feature = "taffy03")]
-use taffy_benchmarks::taffy_03_helpers::Taffy03TreeBuilder;
 #[cfg(feature = "ply")]
 use taffy_benchmarks::ply_helpers::PlyTree;
 #[cfg(feature = "torin")]
@@ -203,8 +201,6 @@ macro_rules! benchmark_each_library {
     ($group: ident, $name: expr, $root: ident) => {
         #[cfg(feature = "yoga")]
         run_benchmark!(YogaTreeBuilder<_, _>, "Yoga", $group, $name, $root);
-        #[cfg(feature = "taffy03")]
-        run_benchmark!(Taffy03TreeBuilder<_, _>, "Taffy 0.3", $group, $name, $root);
 
         run_benchmark!(TaffyTreeBuilder<_, _>, "Taffy main", $group, $name, $root);
     };
@@ -276,7 +272,7 @@ fn benchmark_native_libraries(group: &mut BenchmarkGroup<WallTime>, name: &str, 
     #[cfg(feature = "morphorm")]
     if let Some(tree) = MorphormTree::new(root, width, height) {
         let mut tree = Some(tree);
-        group.bench_function(BenchmarkId::new(name, "Morphorm"), |b| {
+        group.bench_function(BenchmarkId::new(name, MorphormTree::NAME), |b| {
             bench_layout(b, &mut tree, || unreachable!(), |_| {}, |tree| tree.compute_layout())
         });
     }
@@ -292,7 +288,7 @@ fn benchmark_native_libraries(group: &mut BenchmarkGroup<WallTime>, name: &str, 
     #[cfg(feature = "torin")]
     if let Some(tree) = TorinTree::new(root, width, height) {
         let mut tree = Some(tree);
-        group.bench_function(BenchmarkId::new(name, "Torin"), |b| {
+        group.bench_function(BenchmarkId::new(name, TorinTree::NAME), |b| {
             bench_layout(b, &mut tree, || unreachable!(), |tree| tree.mark_all_dirty(), |tree| tree.compute_layout())
         });
     }

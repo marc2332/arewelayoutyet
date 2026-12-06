@@ -163,6 +163,35 @@ fn invalidate(node: &mut Handle<Node>) {
     }
 }
 
+impl crate::incremental::IncrementalTree for HookeTree {
+    fn set_height(&mut self, path: &[usize], height: f32) {
+        let mut handle = &mut self.root;
+        for &index in path {
+            handle = &mut Handle::make_mut(handle).children.make_mut()[index].node;
+        }
+        let node = Handle::make_mut(handle);
+        node.style = node.style.with_height(Length::Px(height));
+        node.version = fresh_version();
+    }
+
+    fn relayout(&mut self) {
+        self.compute_layout();
+    }
+
+    fn frames(&self) -> Vec<crate::incremental::Frame> {
+        fn visit(node: &Handle<Node>, x: f32, y: f32, frames: &mut Vec<crate::incremental::Frame>) {
+            let size = node.layout.size();
+            frames.push([x, y, size.width, size.height]);
+            for slot in &node.children {
+                visit(&slot.node, x + slot.offset.x, y + slot.offset.y, frames);
+            }
+        }
+        let mut frames = Vec::new();
+        visit(&self.root, 0.0, 0.0, &mut frames);
+        frames
+    }
+}
+
 pub struct HookeTree {
     root: Handle<Node>,
     scratch: Scratch<f32>,
